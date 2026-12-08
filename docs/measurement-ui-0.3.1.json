@@ -1,0 +1,11 @@
+{
+  "Version": "0.3.1",
+  "Scenario": "Normal user configuration after startup, window open, overlay disabled, automatic update checks default off",
+  "Seconds": 10.016528,
+  "Profiles": 83,
+  "WorkingSetMiB": 101.87109375,
+  "PrivateMiB": 129.64453125,
+  "CpuOneCorePercent": 0.0,
+  "Handles": 337,
+  "EstablishedTcpConnections": 0
+}

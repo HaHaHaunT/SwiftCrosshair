@@ -1,0 +1,20 @@
+[
+  {
+    "Name": "SwiftCrosshair.exe",
+    "Bytes": 9056256,
+    "SHA256": "d86cfb2a70f4c268375b87305ca5f7f8c952baac4491663b216902093486374c",
+    "Verified": true
+  },
+  {
+    "Name": "SwiftCrosshair-Setup.exe",
+    "Bytes": 5422893,
+    "SHA256": "2a4913066c2588dc7d619d4c95868fa34e702ec7f2dd83b40cbd2fabcfff0918",
+    "Verified": true
+  },
+  {
+    "Name": "SwiftCrosshair-Portable.zip",
+    "Bytes": 4156078,
+    "SHA256": "c92d56feebddd1f3cb715de4a3ea1c43181e8e371a24df1feb30b23674cd72f7",
+    "Verified": true
+  }
+]
