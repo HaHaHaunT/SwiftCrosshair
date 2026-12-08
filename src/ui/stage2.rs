@@ -51,6 +51,10 @@ pub(super) struct Stage2 {
     pub compact_applied: Option<bool>,
     pub dpi_test: f32,
     pub app_icons: std::collections::HashMap<String, Option<egui::TextureHandle>>,
+    pub last_page: Option<u8>,
+    pub page_started: Instant,
+    pub library_scope: usize,
+    pub app_search: String,
 }
 impl Default for Stage2 {
     fn default() -> Self {
@@ -78,6 +82,10 @@ impl Default for Stage2 {
             compact_applied: None,
             dpi_test: 1.,
             app_icons: Default::default(),
+            last_page: None,
+            page_started: Instant::now(),
+            library_scope: 0,
+            app_search: String::new(),
         }
     }
 }
@@ -88,7 +96,7 @@ impl App {
             .default_open(true)
             .show(ui, |ui| {
                 ui.label("В самой игре выберите обычный оконный режим. Затем выберите её EXE в списке запущенных приложений выше и разверните окно на весь монитор.");
-                ui.label(RichText::new("Это оконный вывод без рамки и заголовка; эксклюзивный режим игры не меняется автоматически. Окно возвращается кнопкой ниже или при полном выходе из SwiftCrosshair.").small().color(MUTED));
+                ui.label(RichText::new("Это оконный вывод без рамки и заголовка; эксклюзивный режим игры не меняется автоматически. Окно возвращается кнопкой ниже или при полном выходе из SwiftCrosshair.").small().color(design::palette(ui.ctx()).muted));
                 let active = self.native.as_ref().and_then(Native::borderless_path);
                 if let Some(path) = active {
                     ui.label(format!("Развёрнуто: {}", file_name(&path)));
@@ -114,82 +122,100 @@ impl App {
             if time.elapsed() > Duration::from_secs(3) {
                 self.extra.toast = None;
             } else {
+                let seconds = time.elapsed().as_secs_f32();
+                let t = if design::theme(ctx).motion {
+                    (seconds / 0.22).min((3. - seconds) / 0.18).clamp(0., 1.)
+                } else {
+                    1.
+                };
+                if t < 1. {
+                    ctx.request_repaint_after(Duration::from_millis(16));
+                }
                 egui::Area::new(egui::Id::unique("swift-toast"))
-                    .anchor(egui::Align2::RIGHT_BOTTOM, [-20., -20.])
+                    .anchor(egui::Align2::RIGHT_BOTTOM, [-20. + (1. - t) * 12., -20.])
                     .show(ctx, |ui| {
-                        egui::Frame::new()
-                            .fill(SURFACE)
-                            .stroke(egui::Stroke::new(1., PRIMARY))
-                            .corner_radius(8)
-                            .inner_margin(12)
-                            .show(ui, |ui| {
+                        ui.set_opacity(t);
+                        design::card(ui).show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                self.icons.paint(
+                                    ui,
+                                    "check",
+                                    egui::Rect::from_min_size(ui.cursor().min, Vec2::splat(20.)),
+                                    design::palette(ui.ctx()).success,
+                                );
+                                ui.add_space(28.);
+                                ui.set_max_width(360.);
                                 ui.label(text);
                             });
+                        });
                     });
                 ctx.request_repaint_after(Duration::from_secs(3) - time.elapsed());
             }
         }
     }
     pub(super) fn rich_preview(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new("ПРЕДПРОСМОТР").small().color(MUTED));
-            egui::ComboBox::from_id_salt("preview-background")
-                .width(110.)
-                .selected_text(
-                    [
-                        "Тёмный",
-                        "Светлый",
-                        "Нейтральный",
-                        "Контрастный",
-                        "Игровой (локальный)",
-                        "Свой PNG",
-                        "Шахматный",
-                    ][self.preview_bg],
-                )
-                .show_ui(ui, |ui| {
-                    for (i, label) in [
-                        "Тёмный",
-                        "Светлый",
-                        "Нейтральный",
-                        "Контрастный",
-                        "Игровой (локальный)",
-                        "Свой PNG",
-                        "Шахматный",
-                    ]
-                    .into_iter()
-                    .enumerate()
-                    {
-                        ui.selectable_value(&mut self.preview_bg, i, label);
-                    }
-                });
-            if self.page != Page::Draw && !self.config.compact {
-                ui.checkbox(&mut self.extra.zoom_preview, "×4");
-            }
-            if self.preview_bg == 5
-                && self
-                    .icons
-                    .button(ui, "folder-open", "", 14., false, false)
-                    .on_hover_text("Выбрать локальный фон PNG")
-                    .clicked()
-                && let Some(path) = rfd::FileDialog::new()
-                    .add_filter("PNG", &["png"])
-                    .pick_file()
-                && let Some(r) = self.error(storage::load_png(&path))
-            {
-                self.extra.background = Some(ui.ctx().load_texture(
-                    "custom-background",
-                    egui::ColorImage::from_rgba_unmultiplied(
-                        [r.width as usize, r.height as usize],
-                        &r.rgba,
-                    ),
-                    egui::TextureOptions::LINEAR,
-                ));
-            }
-        });
+        if !self.config.compact {
+            ui.horizontal_wrapped(|ui| {
+                egui::ComboBox::from_id_salt("preview-background")
+                    .width(110.)
+                    .selected_text(
+                        [
+                            "Тёмный",
+                            "Светлый",
+                            "Нейтральный",
+                            "Контрастный",
+                            "Игровой (локальный)",
+                            "Свой PNG",
+                            "Шахматный",
+                            "Пейзаж",
+                        ][self.preview_bg],
+                    )
+                    .show_ui(ui, |ui| {
+                        for (i, label) in [
+                            "Тёмный",
+                            "Светлый",
+                            "Нейтральный",
+                            "Контрастный",
+                            "Игровой (локальный)",
+                            "Свой PNG",
+                            "Шахматный",
+                            "Пейзаж",
+                        ]
+                        .into_iter()
+                        .enumerate()
+                        {
+                            ui.selectable_value(&mut self.preview_bg, i, label);
+                        }
+                    });
+                if self.page != Page::Draw && !self.config.compact {
+                    ui.checkbox(&mut self.extra.zoom_preview, "×4");
+                }
+                if self.preview_bg == 5
+                    && self
+                        .icons
+                        .button(ui, "folder-open", "", 14., false, false)
+                        .on_hover_text("Выбрать локальный фон PNG")
+                        .clicked()
+                    && let Some(path) = rfd::FileDialog::new()
+                        .add_filter("PNG", &["png"])
+                        .pick_file()
+                    && let Some(r) = self.error(storage::load_png(&path))
+                {
+                    self.extra.background = Some(ui.ctx().load_texture(
+                        "custom-background",
+                        egui::ColorImage::from_rgba_unmultiplied(
+                            [r.width as usize, r.height as usize],
+                            &r.rgba,
+                        ),
+                        egui::TextureOptions::LINEAR,
+                    ));
+                }
+            });
+        }
         let height = if self.config.compact {
-            110.
+            86.
         } else if self.page == Page::Home {
-            180.
+            132.
         } else {
             ui.available_height().clamp(170., 260.)
         };
@@ -201,9 +227,12 @@ impl App {
         let bg = match self.preview_bg {
             1 => Color32::from_rgb(235, 238, 242),
             2 => Color32::from_rgb(105, 111, 120),
-            _ => BG,
+            _ => Color32::from_rgb(12, 19, 29),
         };
         painter.rect_filled(rect, 8, bg);
+        if self.preview_bg == 7 {
+            design::landscape(ui, rect);
+        }
         if self.preview_bg == 3 {
             painter.rect_filled(
                 egui::Rect::from_min_max(rect.min, egui::pos2(rect.center().x, rect.bottom())),
@@ -254,6 +283,23 @@ impl App {
                 Color32::WHITE,
             );
         }
+        if self.preview_bg == 0 {
+            let grid = Color32::from_rgba_unmultiplied(130, 170, 210, 14);
+            for i in 1..(rect.width() / 24.) as i32 {
+                painter.vline(
+                    rect.left() + i as f32 * 24.,
+                    rect.y_range(),
+                    egui::Stroke::new(0.5, grid),
+                );
+            }
+            for i in 1..(rect.height() / 24.) as i32 {
+                painter.hline(
+                    rect.x_range(),
+                    rect.top() + i as f32 * 24.,
+                    egui::Stroke::new(0.5, grid),
+                );
+            }
+        }
         let center = rect.center();
         let guides = Color32::from_rgba_unmultiplied(133, 141, 156, 50);
         painter.hline(rect.x_range(), center.y, egui::Stroke::new(1., guides));
@@ -278,19 +324,21 @@ impl App {
         painter.rect_stroke(
             rect,
             8,
-            egui::Stroke::new(1., BORDER),
+            egui::Stroke::new(1., design::palette(ui.ctx()).border),
             egui::StrokeKind::Inside,
         );
         self.handle_layer_pointer(ui, rect, &response);
-        ui.label(
-            RichText::new(if zoom == 1. {
-                "Реальный размер · физические пиксели"
-            } else {
-                "Увеличенный вид ×4"
-            })
-            .small()
-            .color(MUTED),
-        );
+        if !self.config.compact {
+            ui.label(
+                RichText::new(if zoom == 1. {
+                    "Реальный размер · физические пиксели"
+                } else {
+                    "Увеличенный вид ×4"
+                })
+                .small()
+                .color(design::palette(ui.ctx()).muted),
+            );
+        }
     }
     pub(super) fn import_path(&mut self, path: PathBuf) {
         let result = storage::import_profile(&path)
@@ -447,7 +495,7 @@ impl App {
                 self.import_path(path);
             }
         });
-        ui.label(RichText::new("Встроенные прицелы защищены: редактирование создаёт пользовательскую копию. Восстановление добавляет профили к существующим.").small().color(MUTED));
+        ui.label(RichText::new("Встроенные прицелы защищены: редактирование создаёт пользовательскую копию. Восстановление добавляет профили к существующим.").small().color(design::palette(ui.ctx()).muted));
     }
     pub(super) fn diagnostic_ui(&mut self, ui: &mut egui::Ui) {
         ui.add_space(16.);
@@ -878,11 +926,11 @@ impl App {
         let mut selection = None;
         egui::ScrollArea::vertical()
             .id_salt("layers")
-            .max_height(102.)
+            .max_height(290.)
             .show(ui, |ui| {
                 for (i, l) in p.layers.iter_mut().enumerate().rev() {
                     ui.push_id(l.id, |ui| {
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             if self
                                 .icons
                                 .button(
@@ -911,7 +959,9 @@ impl App {
                             }
                             if !l.group.is_empty() {
                                 ui.label(
-                                    RichText::new(format!("[{}]", l.group)).small().color(MUTED),
+                                    RichText::new(format!("[{}]", l.group))
+                                        .small()
+                                        .color(design::palette(ui.ctx()).muted),
                                 );
                             }
                             if self
@@ -924,14 +974,16 @@ impl App {
                             }
                             if self
                                 .icons
-                                .button(ui, "move", "Выше", 14., false, false)
+                                .button(ui, "upload", "", 14., false, false)
+                                .on_hover_text("Поднять слой")
                                 .clicked()
                             {
                                 action = Some((i, 1));
                             }
                             if self
                                 .icons
-                                .button(ui, "move", "Ниже", 14., false, false)
+                                .button(ui, "download", "", 14., false, false)
+                                .on_hover_text("Опустить слой")
                                 .clicked()
                             {
                                 action = Some((i, 2));
@@ -980,7 +1032,7 @@ impl App {
                 ui.label("X / Y слоя");
                 ui.add(egui::DragValue::new(&mut l.element.offset[0]).range(-1024..=1024));
                 ui.add(egui::DragValue::new(&mut l.element.offset[1]).range(-1024..=1024));
-                ui.add(egui::Slider::new(&mut l.element.scale, 0.1..=8.).text("Масштаб"));
+                design::property(ui, &mut l.element.scale, 0.1..=8., "Масштаб");
                 if l.element.mode != Mode::Geometry {
                     ui.color_edit_button_srgba_unmultiplied(&mut l.element.tint);
                 }
@@ -1025,7 +1077,7 @@ impl App {
             ui.label(
                 RichText::new("Перетащите элемент в предпросмотре; стрелки — 1 px, Shift — 10 px")
                     .small()
-                    .color(MUTED),
+                    .color(design::palette(ui.ctx()).muted),
             );
         });
         if !ui.ctx().egui_wants_keyboard_input() {
@@ -1148,141 +1200,6 @@ impl App {
             self.extra.layer_drag = None;
         }
     }
-    pub(super) fn dashboard(&mut self, ui: &mut egui::Ui) {
-        let snapshot = self
-            .native
-            .as_ref()
-            .map(Native::snapshot)
-            .unwrap_or_default();
-        ui.horizontal_wrapped(|ui| {
-            if self
-                .icons
-                .button(
-                    ui,
-                    "power",
-                    if self.config.enabled {
-                        "Выключить прицел"
-                    } else {
-                        "Включить прицел"
-                    },
-                    32.,
-                    self.config.enabled,
-                    false,
-                )
-                .clicked()
-            {
-                self.config.enabled = !self.config.enabled;
-            }
-            ui.vertical(|ui| {
-                ui.label(RichText::new(snapshot.status.label()).color(
-                    if snapshot.status == native::OverlayStatus::Active {
-                        SUCCESS
-                    } else {
-                        MUTED
-                    },
-                ));
-                ui.label(format!(
-                    "{} · {} × {} · {}% DPI",
-                    snapshot.monitor,
-                    snapshot.width,
-                    snapshot.height,
-                    snapshot.dpi * 100 / 96
-                ));
-            });
-        });
-        ui.add_space(12.);
-        self.profile_picker(ui);
-        ui.label(format!(
-            "Активное приложение: {}",
-            if snapshot.foreground.is_empty() {
-                "—"
-            } else {
-                &snapshot.foreground
-            }
-        ));
-        ui.label(format!(
-            "Режим: {}",
-            match self.config.app_mode {
-                AppMode::Always => "Всегда",
-                AppMode::Include => "Разрешённые приложения",
-                AppMode::Exclude => "Кроме исключений",
-            }
-        ));
-        self.monitor_picker(ui);
-        ui.horizontal_wrapped(|ui| {
-            if self
-                .icons
-                .button(ui, "monitor", "Игра на весь экран", 16., false, false)
-                .clicked()
-            {
-                self.apps = native::running_apps();
-                self.selected_app = 0;
-                self.page = Page::Apps;
-            }
-            if self
-                .icons
-                .button(ui, "image-plus", "Импорт PNG", 16., false, false)
-                .clicked()
-                && let Some(path) = rfd::FileDialog::new()
-                    .add_filter("PNG", &["png"])
-                    .pick_file()
-            {
-                self.config.make_editable();
-                self.import_png(path, false);
-            }
-            if self
-                .icons
-                .button(ui, "paintbrush", "Рисование", 16., false, false)
-                .clicked()
-            {
-                self.page = Page::Draw;
-            }
-            if self
-                .icons
-                .button(ui, "minimize-2", "Компактно", 16., false, false)
-                .clicked()
-            {
-                self.config.compact = true;
-            }
-            if self
-                .icons
-                .button(ui, "locate-fixed", "Сброс смещения", 16., false, false)
-                .clicked()
-            {
-                self.config.active_mut().offset = [0, 0];
-                self.config.center = CenterMode::Screen;
-            }
-        });
-        ui.add_space(10.);
-        self.preview_panel(ui);
-        ui.add_space(10.);
-        ui.label(RichText::new("Недавно использованные").strong());
-        let mut recent: Vec<_> = self
-            .config
-            .profiles
-            .iter()
-            .filter(|p| p.last_used > 0)
-            .map(|p| (p.id, p.name.clone(), p.last_used))
-            .collect();
-        recent.sort_by_key(|p| std::cmp::Reverse(p.2));
-        ui.horizontal_wrapped(|ui| {
-            if recent.is_empty() {
-                ui.label(
-                    RichText::new("Примените прицел из библиотеки — он появится здесь.")
-                        .color(MUTED),
-                );
-            }
-            for (id, name, _) in recent.into_iter().take(6) {
-                if self
-                    .icons
-                    .button(ui, "crosshair", &name, 16., self.config.active == id, false)
-                    .clicked()
-                {
-                    self.config.select(id);
-                }
-            }
-        });
-    }
     pub(super) fn profile_picker(&mut self, ui: &mut egui::Ui) {
         let mut selected = self.config.active;
         egui::ComboBox::from_id_salt("quick-profile")
@@ -1331,72 +1248,19 @@ impl App {
                 }
             });
     }
-    pub(super) fn compact_ui(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
-            ui.add(egui::Image::new(&self.logo).fit_to_exact_size(Vec2::splat(32.)));
-            ui.label(RichText::new("SwiftCrosshair").strong());
-        });
-        ui.horizontal(|ui| {
-            if self
-                .icons
-                .button(
-                    ui,
-                    "power",
-                    if self.config.enabled {
-                        "Включён"
-                    } else {
-                        "Выключен"
-                    },
-                    24.,
-                    self.config.enabled,
-                    false,
-                )
-                .clicked()
-            {
-                self.config.enabled = !self.config.enabled;
-            }
-            if self
-                .icons
-                .button(ui, "crosshair", "Редактор", 16., false, false)
-                .clicked()
-            {
-                self.config.compact = false;
-                self.page = Page::Editor;
-            }
-        });
-        self.profile_picker(ui);
-        self.monitor_picker(ui);
-        let mut scale = self.config.active().global_scale;
-        let mut opacity = self.config.active().global_opacity;
-        if ui
-            .add(egui::Slider::new(&mut scale, 0.1..=4.).text("Размер"))
-            .changed()
-        {
-            self.config.make_editable();
-            self.config.active_mut().global_scale = scale;
-        }
-        if ui
-            .add(egui::Slider::new(&mut opacity, 0.0..=1.).text("Непрозрачность"))
-            .changed()
-        {
-            self.config.make_editable();
-            self.config.active_mut().global_opacity = opacity;
-        }
-        self.preview_panel(ui);
-    }
     pub(super) fn sync_window_mode(&mut self, ctx: &egui::Context) {
         if self.extra.compact_applied != Some(self.config.compact) {
             ctx.send_viewport_cmd(egui::ViewportCommand::MinInnerSize(
                 if self.config.compact {
-                    Vec2::new(340., 400.)
+                    Vec2::new(340., 460.)
                 } else {
                     Vec2::new(760., 460.)
                 },
             ));
             ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(if self.config.compact {
-                Vec2::new(360., 420.)
+                Vec2::new(360., 500.)
             } else {
-                Vec2::new(1160., 780.)
+                Vec2::new(1280., 860.)
             }));
             self.extra.compact_applied = Some(self.config.compact);
         }

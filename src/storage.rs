@@ -24,6 +24,16 @@ impl Store {
         }
         match read_config(&main) {
             Ok(c) => {
+                if fs::read(&main)
+                    .ok()
+                    .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
+                    .is_some_and(|v| v.get("ui").is_none())
+                {
+                    let backup = self.root.join("config-before-ui-v3.json");
+                    if !backup.exists() {
+                        let _ = fs::copy(&main, backup);
+                    }
+                }
                 let revision = fs::read(&main)
                     .ok()
                     .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
@@ -329,6 +339,29 @@ pub fn import_collection(path: &Path) -> Result<Vec<Profile>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn ui_preferences_preserve_v2_profiles_and_settings() {
+        let c = Config {
+            light: true,
+            start_tray: true,
+            ..Config::default()
+        };
+        let mut old = serde_json::to_value(&c).unwrap();
+        old.as_object_mut().unwrap().remove("ui");
+        let mut loaded = decode_config(&serde_json::to_vec(&old).unwrap()).unwrap();
+        assert_eq!(loaded.profiles, c.profiles);
+        assert_eq!(loaded.hotkeys, c.hotkeys);
+        assert_eq!(loaded.monitor, c.monitor);
+        assert!(loaded.light && loaded.start_tray);
+        assert_eq!(loaded.ui, crate::design::Preferences::default());
+        let before = crate::render::render(loaded.active());
+        loaded.ui.mode = crate::design::InterfaceMode::Optimized;
+        loaded.ui.sidebar_collapsed = true;
+        loaded.ui.animations = false;
+        let roundtrip = decode_config(&serde_json::to_vec(&loaded).unwrap()).unwrap();
+        assert_eq!(roundtrip, loaded);
+        assert_eq!(before.rgba, crate::render::render(roundtrip.active()).rgba);
+    }
     #[test]
     fn migration_preserves_v1_user_data() {
         let legacy = serde_json::json!({"version":1,"active":42,"enabled":true,"profiles":[{"id":42,"name":"Мой старый PNG","mode":"Image","raster":{"width":2,"height":1,"rgba":[0,200,240,255,255,0,0,0]},"offset":[-17,23],"opacity":0.6,"rotation":90.0,"width":12.0,"height":6.0}],"hotkeys":["Ctrl+Shift+X","Ctrl+Shift+E","Ctrl+Shift+Right","Ctrl+Shift+Left"],"start_tray":true,"start_enabled":true,"monitor":{"Device":"DISPLAY2"},"apps":[{"path":"C:\\Games\\example.exe","profile":42}]});

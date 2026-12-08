@@ -454,6 +454,7 @@ pub struct Config {
     pub start_tray: bool,
     pub start_enabled: bool,
     pub light: bool,
+    pub ui: crate::design::Preferences,
     pub center: CenterMode,
     pub manual_position: [i32; 2],
     pub compact: bool,
@@ -476,6 +477,7 @@ impl Default for Config {
             start_tray: false,
             start_enabled: false,
             light: false,
+            ui: crate::design::Preferences::default(),
             center: CenterMode::Screen,
             manual_position: [0, 0],
             compact: false,
@@ -525,6 +527,11 @@ impl Config {
         self.select(self.profiles[(i + delta).rem_euclid(n) as usize].id);
     }
     pub fn sanitize(&mut self) {
+        self.ui.glow = if self.ui.glow.is_finite() {
+            self.ui.glow.clamp(0., 1.)
+        } else {
+            0.45
+        };
         if self.profiles.is_empty() {
             self.profiles = Self::default().profiles;
         }

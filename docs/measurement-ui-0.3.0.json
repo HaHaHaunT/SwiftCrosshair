@@ -1,0 +1,10 @@
+{
+  "Version": "0.3.0",
+  "Scenario": "Midnight Premium, normal user configuration, home visible, overlay disabled, 10s idle",
+  "DurationSeconds": 10.0178537,
+  "CpuOneCorePercent": 0.0,
+  "WorkingSetMiB": 93.95703125,
+  "PrivateMiB": 125.65234375,
+  "Handles": 336,
+  "ProfileCount": 82
+}

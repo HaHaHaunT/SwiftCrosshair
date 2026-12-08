@@ -11,7 +11,10 @@ use std::{
     path::PathBuf,
     time::{Duration, Instant},
 };
+mod premium;
+pub mod review;
 mod stage2;
+use crate::design;
 use stage2::Stage2;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -51,6 +54,7 @@ pub struct App {
     pixel: Editor,
     preview: Option<(Profile, Frame, egui::TextureHandle)>,
     logo: egui::TextureHandle,
+    logo_peach: egui::TextureHandle,
     canvas_tex: Option<egui::TextureHandle>,
     canvas_snapshot: Option<Raster>,
     thumbnails: std::collections::HashMap<u64, (Profile, egui::TextureHandle)>,
@@ -68,6 +72,7 @@ pub struct App {
     first: bool,
     delete_id: Option<u64>,
     hex: String,
+    review: Option<review::Review>,
 }
 impl App {
     pub fn new(
@@ -75,8 +80,10 @@ impl App {
         store: Store,
         config: Config,
         warning: Option<String>,
+        mut review: Option<review::Review>,
     ) -> Self {
-        style(&cc.egui_ctx, config.light);
+        design::install_fonts(&cc.egui_ctx);
+        design::begin(&cc.egui_ctx, config.light, &config.ui);
         let logo = image::load_from_memory(include_bytes!("../assets/logo.png"))
             .unwrap()
             .into_rgba8();
@@ -88,11 +95,30 @@ impl App {
             ),
             egui::TextureOptions::LINEAR,
         );
-        let (native, error) = match Native::start(cc.egui_ctx.clone(), config.clone()) {
-            Ok(n) => (Some(n), warning),
-            Err(e) => (None, Some(format!("Win32: {e}"))),
+        let (native, error) = if review.is_some() {
+            (None, None)
+        } else {
+            match Native::start(cc.egui_ctx.clone(), config.clone()) {
+                Ok(n) => (Some(n), warning),
+                Err(e) => (None, Some(format!("Win32: {e}"))),
+            }
         };
-        Self {
+        let mut peach = logo.clone();
+        for px in peach.pixels_mut() {
+            let brightness = (px[0].max(px[1]).max(px[2]) as f32 / 255.).max(0.25);
+            px[0] = (255. * brightness) as u8;
+            px[1] = (142. * brightness) as u8;
+            px[2] = (100. * brightness) as u8;
+        }
+        let logo_peach = cc.egui_ctx.load_texture(
+            "brand-peach",
+            egui::ColorImage::from_rgba_unmultiplied(
+                [peach.width() as usize, peach.height() as usize],
+                peach.as_raw(),
+            ),
+            egui::TextureOptions::LINEAR,
+        );
+        let mut app = Self {
             extra: Stage2::default(),
             store,
             last_sent: config.clone(),
@@ -104,6 +130,7 @@ impl App {
             pixel: Editor::default(),
             preview: None,
             logo: tex,
+            logo_peach,
             canvas_tex: None,
             canvas_snapshot: None,
             thumbnails: std::collections::HashMap::new(),
@@ -111,7 +138,7 @@ impl App {
             dirty: None,
             search: String::new(),
             only_favorites: false,
-            preview_bg: 0,
+            preview_bg: 7,
             apps: vec![],
             selected_app: 0,
             auto_start: native::autostart_enabled(),
@@ -119,7 +146,13 @@ impl App {
             first: true,
             delete_id: None,
             hex: String::new(),
+            review: None,
+        };
+        if let Some(r) = &mut review {
+            r.configure(&mut app, &cc.egui_ctx);
         }
+        app.review = review;
+        app
     }
     fn error<T>(&mut self, result: Result<T, String>) -> Option<T> {
         match result {
@@ -200,246 +233,153 @@ impl App {
         self.config.profiles.push(p);
         self.pixel.reset_history();
     }
-    fn header(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
-            ui.heading(self.page.title());
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if self
-                    .icons
-                    .button(ui, "minimize-2", "", 16., false, false)
-                    .on_hover_text("Свернуть в трей")
-                    .clicked()
-                {
-                    ui.ctx()
-                        .send_viewport_cmd(egui::ViewportCommand::Visible(false));
-                }
-                let enabled = self.config.enabled;
-                if self
-                    .icons
-                    .button(
-                        ui,
-                        "power",
-                        if enabled {
-                            "Оверлей включён"
-                        } else {
-                            "Включить оверлей"
-                        },
-                        20.,
-                        enabled,
-                        false,
-                    )
-                    .on_hover_text(&self.config.hotkeys[0])
-                    .clicked()
-                {
-                    self.config.enabled = !enabled;
-                }
-            });
-        });
-        ui.add_space(16.);
-    }
     fn preview_panel(&mut self, ui: &mut egui::Ui) {
         self.rich_preview(ui);
     }
     fn home(&mut self, ui: &mut egui::Ui) {
-        self.dashboard(ui);
+        self.premium_dashboard(ui);
     }
-    fn editor(&mut self, ui: &mut egui::Ui) {
-        ui.columns(2, |cols| {
-            let ui = &mut cols[0];
-            ui.set_width(ui.available_width());
-            egui::ScrollArea::vertical()
-                .id_salt("editor-settings")
-                .max_height(560.)
-                .show(ui, |ui| {
-                    let p = self.config.active_mut();
-                    ui.label(RichText::new("ПРОФИЛЬ").small().color(MUTED));
-                    ui.text_edit_singleline(&mut p.name);
-                    ui.horizontal(|ui| {
-                        ui.label("Автор");
-                        ui.text_edit_singleline(&mut p.author);
-                    });
-                    ui.add_space(12.);
-                    ui.horizontal(|ui| {
-                        ui.selectable_value(&mut p.mode, Mode::Geometry, "Геометрия");
-                        if p.raster.is_some() {
-                            ui.selectable_value(&mut p.mode, Mode::Image, "Изображение");
-                        }
-                    });
-                    if self
-                        .icons
-                        .button(ui, "image-plus", "Загрузить PNG", 16., false, false)
-                        .clicked()
-                        && let Some(path) = rfd::FileDialog::new()
-                            .add_filter("PNG", &["png"])
-                            .pick_file()
-                    {
-                        self.import_png(path, false);
+    fn editor_properties(&mut self, ui: &mut egui::Ui) {
+        let p = self.config.active_mut();
+        ui.label(
+            RichText::new("ПРОФИЛЬ")
+                .small()
+                .color(design::palette(ui.ctx()).muted),
+        );
+        ui.text_edit_singleline(&mut p.name);
+        ui.vertical(|ui| {
+            ui.label("Автор");
+            ui.text_edit_singleline(&mut p.author);
+        });
+        ui.add_space(12.);
+        ui.horizontal(|ui| {
+            ui.selectable_value(&mut p.mode, Mode::Geometry, "Геометрия");
+            if p.raster.is_some() {
+                ui.selectable_value(&mut p.mode, Mode::Image, "Изображение");
+            }
+        });
+        if self
+            .icons
+            .button(ui, "image-plus", "Загрузить PNG", 16., false, false)
+            .clicked()
+            && let Some(path) = rfd::FileDialog::new()
+                .add_filter("PNG", &["png"])
+                .pick_file()
+        {
+            self.import_png(path, false);
+        }
+        ui.add_space(12.);
+        let p = self.config.active_mut();
+        if p.mode == Mode::Geometry {
+            egui::ComboBox::from_label("Форма")
+                .selected_text(p.geometry.shape.label())
+                .show_ui(ui, |ui| {
+                    for shape in Shape::ALL {
+                        ui.selectable_value(&mut p.geometry.shape, shape, shape.label());
                     }
-                    ui.add_space(12.);
-                    let p = self.config.active_mut();
-                    if p.mode == Mode::Geometry {
-                        egui::ComboBox::from_label("Форма")
-                            .selected_text(p.geometry.shape.label())
-                            .show_ui(ui, |ui| {
-                                for shape in Shape::ALL {
-                                    ui.selectable_value(
-                                        &mut p.geometry.shape,
-                                        shape,
-                                        shape.label(),
-                                    );
-                                }
-                            });
-                        ui.add_space(8.);
-                        ui.checkbox(&mut p.geometry.crisp, "Чёткие края")
-                            .on_hover_text("Растеризация без сглаживания. Оригиналы первой версии сохраняют прежнюю отрисовку.");
-                        ui.horizontal(|ui| {
-                            let color = &mut p.geometry.color;
-                            ui.color_edit_button_srgba_unmultiplied(color);
-                            ui.label("RGBA");
-                        });
-                        let current = format!(
-                            "#{:02X}{:02X}{:02X}{:02X}",
-                            p.geometry.color[0],
-                            p.geometry.color[1],
-                            p.geometry.color[2],
-                            p.geometry.color[3]
-                        );
-                        if self.hex.is_empty() {
-                            self.hex = current.clone();
-                        }
-                        ui.horizontal(|ui| {
-                            ui.label("HEX");
-                            let r = ui.text_edit_singleline(&mut self.hex);
-                            if r.changed()
-                                && let Some(c) = parse_hex(&self.hex)
-                            {
-                                p.geometry.color = c;
-                            }
-                            if !r.has_focus() {
-                                self.hex = current;
-                            }
-                        });
-                        for (i, label) in ["R", "G", "B", "A"].into_iter().enumerate() {
-                            ui.add(
-                                egui::Slider::new(&mut p.geometry.color[i], 0..=255).text(label),
-                            );
-                        }
-                        ui.add(egui::Slider::new(&mut p.geometry.size, 4.0..=256.0).text("Размер"));
-                        ui.add(
-                            egui::Slider::new(&mut p.geometry.thickness, 0.5..=16.).text("Толщина"),
-                        );
-                        ui.add(
-                            egui::Slider::new(&mut p.geometry.length, 1.0..=64.)
-                                .text("Длина линий"),
-                        );
-                        ui.add(egui::Slider::new(&mut p.geometry.gap, 0.0..=64.).text("Разрыв"));
-                        ui.checkbox(&mut p.geometry.dot, "Центральная точка");
-                        ui.checkbox(&mut p.geometry.outline, "Обводка");
-                        if p.geometry.outline {
-                            ui.horizontal(|ui| {
-                                ui.color_edit_button_srgba_unmultiplied(
-                                    &mut p.geometry.outline_color,
-                                );
-                                ui.label("Цвет обводки");
-                            });
-                            ui.add(
-                                egui::Slider::new(&mut p.geometry.outline_width, 0.0..=8.)
-                                    .text("Толщина обводки"),
-                            );
-                        }
-                        ui.horizontal_wrapped(|ui| {
-                            for (i, label) in ["Левая", "Правая", "Верхняя", "Нижняя"]
-                                .into_iter()
-                                .enumerate()
-                            {
-                                ui.checkbox(&mut p.geometry.arms[i], label);
-                            }
-                        });
-                    } else {
-                        ui.checkbox(&mut p.keep_aspect, "Сохранять пропорции");
-                        let aspect = p.width / p.height;
-                        let w = ui
-                            .add(egui::Slider::new(&mut p.width, 1.0..=512.).text("Ширина, px"))
-                            .changed();
-                        if w && p.keep_aspect {
-                            p.height = (p.width / aspect).clamp(1., 512.);
-                        }
-                        let h = ui
-                            .add(egui::Slider::new(&mut p.height, 1.0..=512.).text("Высота, px"))
-                            .changed();
-                        if h && p.keep_aspect {
-                            p.width = (p.height * aspect).clamp(1., 512.);
-                        }
-                        ui.checkbox(&mut p.nearest, "Чёткие пиксели");
-                        ui.label("Точка привязки");
-                        ui.add(egui::Slider::new(&mut p.anchor[0], 0.0..=1.).text("X"));
-                        ui.add(egui::Slider::new(&mut p.anchor[1], 0.0..=1.).text("Y"));
-                    }
-                    ui.separator();
-                    ui.add(egui::Slider::new(&mut p.opacity, 0.0..=1.).text("Прозрачность"));
-                    ui.add(egui::Slider::new(&mut p.rotation, 0.0..=360.).text("Вращение"));
-                    ui.horizontal(|ui| {
-                        ui.label("Смещение X / Y, px");
-                        ui.add(egui::DragValue::new(&mut p.offset[0]).range(-16000..=16000));
-                        ui.add(egui::DragValue::new(&mut p.offset[1]).range(-16000..=16000));
-                    });
-                    ui.horizontal(|ui| {
-                        if self
-                            .icons
-                            .button(ui, "locate-fixed", "По центру", 16., false, false)
-                            .clicked()
-                        {
-                            self.config.active_mut().offset = [0, 0];
-                        }
-                        if self
-                            .icons
-                            .button(ui, "refresh-cw", "Сброс", 16., false, false)
-                            .clicked()
-                        {
-                            let p = self.config.active_mut();
-                            p.geometry = Geometry::default();
-                            p.rotation = 0.;
-                            p.opacity = 1.;
-                            p.offset = [0, 0];
-                            p.anchor = [0.5, 0.5];
-                        }
-                    });
                 });
-            let ui = &mut cols[1];
-            self.preview_panel(ui);
-            ui.add_space(18.);
-            ui.label(RichText::new("Быстрые действия").strong());
-            if self
-                .icons
-                .button(ui, "copy", "Дублировать профиль", 16., false, false)
-                .clicked()
-            {
-                self.new_profile(true);
-            }
-            if self
-                .icons
-                .button(ui, "download", "Экспорт профиля", 16., false, false)
-                .clicked()
-            {
-                self.export_profile();
-            }
-            if self
-                .icons
-                .button(ui, "save", "Сохранить сейчас", 16., false, false)
-                .clicked()
-            {
-                let result = self.store.save(&self.config);
-                if self.error(result).is_some() {
-                    self.toast("Профиль сохранён");
-                }
-            }
-            ui.add_space(12.);
-            ui.label(
-                RichText::new(
-                    "PNG можно перетащить в окно приложения. Исходный файл больше не потребуется.",
-                )
-                .color(MUTED),
+            ui.add_space(8.);
+            ui.checkbox(&mut p.geometry.crisp, "Чёткие края")
+                            .on_hover_text("Растеризация без сглаживания. Оригиналы первой версии сохраняют прежнюю отрисовку.");
+            ui.horizontal(|ui| {
+                let color = &mut p.geometry.color;
+                ui.color_edit_button_srgba_unmultiplied(color);
+                ui.label("RGBA");
+            });
+            let current = format!(
+                "#{:02X}{:02X}{:02X}{:02X}",
+                p.geometry.color[0], p.geometry.color[1], p.geometry.color[2], p.geometry.color[3]
             );
+            if self.hex.is_empty() {
+                self.hex = current.clone();
+            }
+            ui.horizontal(|ui| {
+                ui.label("HEX");
+                let r = ui.text_edit_singleline(&mut self.hex);
+                if r.changed()
+                    && let Some(c) = parse_hex(&self.hex)
+                {
+                    p.geometry.color = c;
+                }
+                if !r.has_focus() {
+                    self.hex = current;
+                }
+            });
+            ui.collapsing("Каналы RGBA", |ui| {
+                for (i, label) in ["R", "G", "B", "A"].into_iter().enumerate() {
+                    design::property(ui, &mut p.geometry.color[i], 0..=255, label);
+                }
+            });
+            design::property(ui, &mut p.geometry.size, 4.0..=256.0, "Размер");
+            design::property(ui, &mut p.geometry.thickness, 0.5..=16., "Толщина");
+            design::property(ui, &mut p.geometry.length, 1.0..=64., "Длина линий");
+            design::property(ui, &mut p.geometry.gap, 0.0..=64., "Разрыв");
+            ui.checkbox(&mut p.geometry.dot, "Центральная точка");
+            ui.checkbox(&mut p.geometry.outline, "Обводка");
+            if p.geometry.outline {
+                ui.horizontal(|ui| {
+                    ui.color_edit_button_srgba_unmultiplied(&mut p.geometry.outline_color);
+                    ui.label("Цвет обводки");
+                });
+                design::property(
+                    ui,
+                    &mut p.geometry.outline_width,
+                    0.0..=8.,
+                    "Толщина обводки",
+                );
+            }
+            ui.horizontal_wrapped(|ui| {
+                for (i, label) in ["Левая", "Правая", "Верхняя", "Нижняя"]
+                    .into_iter()
+                    .enumerate()
+                {
+                    ui.checkbox(&mut p.geometry.arms[i], label);
+                }
+            });
+        } else {
+            ui.checkbox(&mut p.keep_aspect, "Сохранять пропорции");
+            let aspect = p.width / p.height;
+            let w = design::property(ui, &mut p.width, 1.0..=512., "Ширина, px").changed();
+            if w && p.keep_aspect {
+                p.height = (p.width / aspect).clamp(1., 512.);
+            }
+            let h = design::property(ui, &mut p.height, 1.0..=512., "Высота, px").changed();
+            if h && p.keep_aspect {
+                p.width = (p.height * aspect).clamp(1., 512.);
+            }
+            ui.checkbox(&mut p.nearest, "Чёткие пиксели");
+            ui.label("Точка привязки");
+            design::property(ui, &mut p.anchor[0], 0.0..=1., "X");
+            design::property(ui, &mut p.anchor[1], 0.0..=1., "Y");
+        }
+        ui.separator();
+        design::property(ui, &mut p.opacity, 0.0..=1., "Прозрачность");
+        design::property(ui, &mut p.rotation, 0.0..=360., "Вращение");
+        ui.horizontal_wrapped(|ui| {
+            ui.label("Смещение X / Y, px");
+            ui.add(egui::DragValue::new(&mut p.offset[0]).range(-16000..=16000));
+            ui.add(egui::DragValue::new(&mut p.offset[1]).range(-16000..=16000));
+        });
+        ui.horizontal_wrapped(|ui| {
+            if self
+                .icons
+                .button(ui, "locate-fixed", "По центру", 16., false, false)
+                .clicked()
+            {
+                self.config.active_mut().offset = [0, 0];
+            }
+            if self
+                .icons
+                .button(ui, "refresh-cw", "Сброс", 16., false, false)
+                .clicked()
+            {
+                let p = self.config.active_mut();
+                p.geometry = Geometry::default();
+                p.rotation = 0.;
+                p.opacity = 1.;
+                p.offset = [0, 0];
+                p.anchor = [0.5, 0.5];
+            }
         });
     }
     fn export_profile(&mut self) {
@@ -455,6 +395,26 @@ impl App {
         }
     }
     fn profiles(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal_wrapped(|ui| {
+            for (i, icon, label) in [
+                (0, "layout-grid", "Все"),
+                (1, "paintbrush", "Мои"),
+                (2, "crosshair", "Встроенные"),
+                (3, "star", "Избранные"),
+                (4, "refresh-cw", "Недавние"),
+            ] {
+                if self
+                    .icons
+                    .button(ui, icon, label, 16., self.extra.library_scope == i, false)
+                    .clicked()
+                {
+                    self.extra.library_scope = i;
+                    self.only_favorites = i == 3;
+                    self.extra.recent_only = i == 4;
+                }
+            }
+        });
+        ui.add_space(12.);
         self.thumbnails
             .retain(|id, _| self.config.profiles.iter().any(|p| p.id == *id));
         self.library_toolbar(ui);
@@ -502,167 +462,9 @@ impl App {
         ui.horizontal(|ui| {
             ui.label("Поиск");
             ui.text_edit_singleline(&mut self.search);
-            ui.checkbox(&mut self.only_favorites, "Избранное");
         });
         ui.add_space(12.);
-        match self.extra.sort {
-            0 => self.config.profiles.sort_by_key(|p| p.name.to_lowercase()),
-            1 => self
-                .config
-                .profiles
-                .sort_by_key(|p| std::cmp::Reverse(p.last_used)),
-            2 => self.config.profiles.sort_by_key(|p| p.category.label()),
-            _ => self
-                .config
-                .profiles
-                .sort_by_key(|p| (p.category != Category::Original, p.name.to_lowercase())),
-        }
-        egui::ScrollArea::vertical().show(ui, |ui| {
-            let mut shown = 0;
-            for p in &mut self.config.profiles {
-                if !p.name.to_lowercase().contains(&self.search.to_lowercase())
-                    || self.only_favorites && !p.favorite
-                    || self.extra.category.is_some_and(|c| p.category != c)
-                    || self.extra.recent_only && p.last_used == 0
-                {
-                    continue;
-                }
-                shown += 1;
-                ui.push_id(p.id, |ui| {
-                    egui::Frame::new()
-                        .fill(if self.config.light {
-                            Color32::from_gray(235)
-                        } else {
-                            SURFACE
-                        })
-                        .corner_radius(8)
-                        .inner_margin(12)
-                        .show(ui, |ui| {
-                            ui.horizontal(|ui| {
-                                let mut checked = self.extra.batch.contains(&p.id);
-                                if ui
-                                    .checkbox(&mut checked, "")
-                                    .on_hover_text("Отметить для массового экспорта")
-                                    .changed()
-                                {
-                                    if checked {
-                                        self.extra.batch.insert(p.id);
-                                    } else {
-                                        self.extra.batch.remove(&p.id);
-                                    }
-                                }
-                                let cached =
-                                    self.thumbnails.get(&p.id).is_some_and(|(old, _)| old == p);
-                                if !cached {
-                                    let f = render::render(p);
-                                    let source = image::RgbaImage::from_raw(
-                                        f.width as u32,
-                                        f.height as u32,
-                                        f.rgba,
-                                    )
-                                    .unwrap();
-                                    let longest = source.width().max(source.height());
-                                    let thumbnail = if longest <= 96 {
-                                        source
-                                    } else {
-                                        image::imageops::resize(
-                                            &source,
-                                            (source.width() * 96 / longest).max(1),
-                                            (source.height() * 96 / longest).max(1),
-                                            image::imageops::FilterType::Nearest,
-                                        )
-                                    };
-                                    let image = egui::ColorImage::from_rgba_unmultiplied(
-                                        [thumbnail.width() as usize, thumbnail.height() as usize],
-                                        thumbnail.as_raw(),
-                                    );
-                                    let t = ui.ctx().load_texture(
-                                        format!("profile-{}", p.id),
-                                        image,
-                                        egui::TextureOptions::NEAREST,
-                                    );
-                                    self.thumbnails.insert(p.id, (p.clone(), t));
-                                }
-                                if let Some((_, t)) = self.thumbnails.get(&p.id) {
-                                    let (rect, response) = ui.allocate_exact_size(
-                                        Vec2::splat(48.),
-                                        egui::Sense::hover(),
-                                    );
-                                    ui.painter().rect_filled(rect, 6, BG);
-                                    let sz = t.resolution_vec2();
-                                    let dpi = ui.ctx().pixels_per_point();
-                                    let factor = (40. * dpi / sz.x.max(sz.y)).min(1.);
-                                    let physical = (sz * factor).round();
-                                    let min = (rect.center() * dpi - physical / 2.).round() / dpi;
-                                    let dest = egui::Rect::from_min_size(min, physical / dpi);
-                                    ui.painter().image(
-                                        t.id(),
-                                        dest,
-                                        egui::Rect::from_min_max(
-                                            egui::Pos2::ZERO,
-                                            egui::pos2(1., 1.),
-                                        ),
-                                        Color32::WHITE,
-                                    );
-                                    response.on_hover_ui(|ui| {
-                                        ui.label(&p.name);
-                                        ui.label(p.category.label());
-                                        ui.label("×4 · чёткие пиксели");
-                                        ui.add(egui::Image::new(t).fit_to_exact_size(
-                                            t.resolution_vec2() * 4. / ui.ctx().pixels_per_point(),
-                                        ));
-                                    });
-                                }
-                                if self
-                                    .icons
-                                    .button(
-                                        ui,
-                                        "crosshair",
-                                        &p.name,
-                                        20.,
-                                        p.id == self.config.active,
-                                        false,
-                                    )
-                                    .on_hover_text("Применить профиль")
-                                    .clicked()
-                                {
-                                    self.config.active = p.id;
-                                    p.last_used = std::time::SystemTime::now()
-                                        .duration_since(std::time::UNIX_EPOCH)
-                                        .unwrap_or_default()
-                                        .as_secs();
-                                }
-                                ui.with_layout(
-                                    egui::Layout::right_to_left(egui::Align::Center),
-                                    |ui| {
-                                        if !p.builtin
-                                            && self
-                                                .icons
-                                                .button(ui, "trash-2", "", 16., false, true)
-                                                .on_hover_text("Удалить профиль")
-                                                .clicked()
-                                        {
-                                            self.delete_id = Some(p.id);
-                                        }
-                                        if self
-                                            .icons
-                                            .button(ui, "star", "", 16., p.favorite, false)
-                                            .on_hover_text("Добавить в избранное / убрать")
-                                            .clicked()
-                                        {
-                                            p.favorite = !p.favorite;
-                                        }
-                                    },
-                                );
-                            });
-                        });
-                });
-                ui.add_space(6.);
-            }
-            if shown == 0 {
-                ui.label("Прицелов по этим условиям нет. Измените поиск или сбросьте фильтры.");
-            }
-        });
+        self.gallery(ui);
     }
     fn monitors(&mut self, ui: &mut egui::Ui) {
         ui.label(RichText::new("Центрирование").strong());
@@ -732,11 +534,7 @@ impl App {
             .enumerate()
         {
             egui::Frame::new()
-                .fill(if self.config.light {
-                    Color32::from_gray(235)
-                } else {
-                    SURFACE
-                })
+                .fill(design::palette(ui.ctx()).elevated)
                 .corner_radius(8)
                 .inner_margin(16)
                 .show(ui, |ui| {
@@ -848,12 +646,24 @@ impl App {
         if self.config.apps.is_empty() {
             ui.label(
                 RichText::new("Список приложений пуст. Выберите запущенное приложение или EXE.")
-                    .color(MUTED),
+                    .color(design::palette(ui.ctx()).muted),
             );
         }
+        ui.add(
+            egui::TextEdit::singleline(&mut self.extra.app_search)
+                .hint_text("Поиск по названию или EXE")
+                .desired_width(320.),
+        );
         let mut remove = None;
         egui::ScrollArea::vertical().show(ui, |ui| {
             for (i, rule) in self.config.apps.iter_mut().enumerate() {
+                let query = self.extra.app_search.to_lowercase();
+                if !rule.name.to_lowercase().contains(&query)
+                    && !rule.path.to_lowercase().contains(&query)
+                {
+                    continue;
+                }
+
                 ui.push_id(i, |ui| {
                     ui.horizontal_wrapped(|ui| {
                         stage2::app_icon(&mut self.extra.app_icons, ui, &rule.path);
@@ -943,31 +753,22 @@ impl App {
         }
     }
     fn settings(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new("Запуск и Windows").strong());
-        if ui
-            .checkbox(&mut self.auto_start, "Запускать вместе с Windows")
-            .changed()
+        design::section(ui, "Запуск и системный трей", "");
+        if design::switch(ui, &mut self.auto_start, "Запускать вместе с Windows").changed()
             && let Err(e) = native::set_autostart(self.auto_start)
         {
             self.auto_start = !self.auto_start;
             self.message = Some(e);
         }
-        ui.checkbox(&mut self.config.start_tray, "Запускать сразу в трей");
-        ui.checkbox(
+        design::switch(ui, &mut self.config.start_tray, "Запускать сразу в трей");
+        design::switch(
+            ui,
             &mut self.config.start_enabled,
             "Включать оверлей при запуске",
         );
-        ui.add_space(16.);
-        ui.label(RichText::new("Внешний вид").strong());
-        if ui
-            .checkbox(&mut self.config.light, "Светлая тема")
-            .changed()
-        {
-            style(ui.ctx(), self.config.light);
-        }
-        ui.add_space(16.);
         ui.label("Закрытие окна сворачивает программу в трей. Полный выход — через меню трея или кнопку ниже.");
-        ui.add_space(12.);
+        ui.add_space(24.);
+        design::section(ui, "Данные и резервные копии", "");
         ui.label(format!("Данные: {}", self.store.root.display()));
         ui.label("Изменения сохраняются автоматически. Предыдущая конфигурация: config.bak.");
         if self
@@ -987,33 +788,52 @@ impl App {
         {
             self.quit = true;
         }
+        ui.add_space(24.);
+        design::section(
+            ui,
+            "Диагностика",
+            "Показатели обновляются, только пока раздел открыт",
+        );
         self.diagnostic_ui(ui);
     }
     fn keys(&mut self, ui: &mut egui::Ui) {
         ui.label("Формат: Ctrl+Alt+X, Ctrl+Shift+F8. Буквы указываются латиницей.");
         ui.add_space(16.);
-        egui::Grid::new("hotkeys")
-            .spacing([24., 16.])
-            .show(ui, |ui| {
-                for (i, label) in [
-                    "Показать / скрыть",
-                    "Открыть редактор",
-                    "Следующий профиль",
-                    "Предыдущий профиль",
-                    "Увеличить прицел",
-                    "Уменьшить прицел",
-                    "Увеличить непрозрачность",
-                    "Уменьшить непрозрачность",
-                    "Компактное окно",
-                ]
-                .into_iter()
-                .enumerate()
-                {
-                    ui.label(label);
-                    ui.text_edit_singleline(&mut self.key_draft[i]);
-                    ui.end_row();
-                }
-            });
+        ui.set_min_width(ui.available_width());
+        ui.push_id("hotkeys", |ui| {
+            for (i, label) in [
+                "Показать / скрыть",
+                "Открыть редактор",
+                "Следующий профиль",
+                "Предыдущий профиль",
+                "Увеличить прицел",
+                "Уменьшить прицел",
+                "Увеличить непрозрачность",
+                "Уменьшить непрозрачность",
+                "Компактное окно",
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                ui.push_id(i, |ui| {
+                    if ui.available_width() >= 470. {
+                        ui.horizontal(|ui| {
+                            ui.add_sized([240., 34.], egui::Label::new(label));
+                            ui.add(
+                                egui::TextEdit::singleline(&mut self.key_draft[i])
+                                    .desired_width(200.),
+                            );
+                        });
+                    } else {
+                        ui.label(label);
+                        ui.add(
+                            egui::TextEdit::singleline(&mut self.key_draft[i])
+                                .desired_width(ui.available_width().min(300.)),
+                        );
+                    }
+                });
+            }
+        });
         ui.add_space(16.);
         if self
             .icons
@@ -1038,11 +858,16 @@ impl App {
         ui.add_space(12.);
         ui.label(
             RichText::new("Если сочетание занято, прежние горячие клавиши будут восстановлены.")
-                .color(MUTED),
+                .color(design::palette(ui.ctx()).muted),
         );
     }
     fn about(&mut self, ui: &mut egui::Ui) {
-        ui.add(egui::Image::new(&self.logo).fit_to_exact_size(Vec2::splat(96.)));
+        let logo = if self.config.light {
+            &self.logo_peach
+        } else {
+            &self.logo
+        };
+        ui.add(egui::Image::new(logo).fit_to_exact_size(Vec2::splat(96.)));
         ui.heading(concat!("SwiftCrosshair ", env!("CARGO_PKG_VERSION")));
         ui.label("Локальная утилита для Windows 11 x64. Rust · egui · Win32.");
         ui.label("Lucide Icons 0.468.0 — ISC. Оригинальные SVG встроены в EXE.");
@@ -1128,7 +953,7 @@ impl App {
         });
         ui.horizontal_wrapped(|ui| {
             ui.color_edit_button_srgba_unmultiplied(&mut self.pixel.color);
-            ui.add(egui::Slider::new(&mut self.pixel.brush, 1..=16).text("Кисть"));
+            design::property(ui, &mut self.pixel.brush, 1..=16, "Кисть");
             if self
                 .icons
                 .button(ui, "undo-2", "", 16., false, false)
@@ -1462,7 +1287,7 @@ impl App {
                                 Vec2::new(s.w as f32 * zoom, s.h as f32 * zoom),
                             ),
                             0,
-                            egui::Stroke::new(1.5, PRIMARY),
+                            egui::Stroke::new(1.5, design::palette(ui.ctx()).primary),
                             egui::StrokeKind::Inside,
                         );
                     }
@@ -1582,9 +1407,12 @@ impl eframe::App for App {
             }
         }
         self.finish_update(ctx);
-        self.sync_window_mode(ctx);
+        if self.review.is_none() {
+            self.sync_window_mode(ctx);
+        }
     }
     fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let ui_started = Instant::now();
         let context = root.ctx().clone();
         let ctx = &context;
         let drops = ctx.input(|i| i.raw.dropped_files.clone());
@@ -1601,136 +1429,8 @@ impl eframe::App for App {
             }
         }
         self.sync_preview(ctx);
-        if self.config.compact {
-            egui::CentralPanel::default().show(root, |ui| self.compact_ui(ui));
-            self.notification_overlay(ctx);
-            self.message_overlay(ctx);
-            self.finish_update(ctx);
-            return;
-        }
-        egui::Panel::left("navigation")
-            .exact_size(206.)
-            .frame(
-                egui::Frame::new()
-                    .fill(if self.config.light {
-                        Color32::from_gray(237)
-                    } else {
-                        SIDEBAR
-                    })
-                    .inner_margin(12),
-            )
-            .resizable(false)
-            .show(root, |ui| {
-                ui.add_space(10.);
-                ui.horizontal(|ui| {
-                    ui.add(egui::Image::new(&self.logo).fit_to_exact_size(Vec2::splat(36.)));
-                    ui.vertical(|ui| {
-                        ui.label(RichText::new("SWIFT").size(17.).strong());
-                        ui.label(RichText::new("CROSSHAIR").size(10.).color(MUTED));
-                    });
-                });
-                ui.add_space(28.);
-                egui::ScrollArea::vertical()
-                    .id_salt("navigation-scroll")
-                    .max_height((ui.available_height() - 66.).max(60.))
-                    .auto_shrink([false, false])
-                    .show(ui, |ui| {
-                        for (icon, page) in [
-                            ("house", Page::Home),
-                            ("crosshair", Page::Editor),
-                            ("paintbrush", Page::Draw),
-                            ("layout-grid", Page::Profiles),
-                            ("monitor", Page::Monitors),
-                            ("app-window", Page::Apps),
-                            ("settings", Page::Settings),
-                            ("keyboard", Page::Keys),
-                            ("info", Page::About),
-                        ] {
-                            let w = ui.available_width();
-                            if self
-                                .icons
-                                .button_width(
-                                    ui,
-                                    icon,
-                                    page.title(),
-                                    20.,
-                                    self.page == page,
-                                    false,
-                                    Some(w),
-                                )
-                                .clicked()
-                            {
-                                self.page = page;
-                            }
-                            ui.add_space(3.);
-                        }
-                    });
-                ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
-                    ui.label(
-                        RichText::new(concat!("v", env!("CARGO_PKG_VERSION"), " · офлайн"))
-                            .small()
-                            .color(MUTED),
-                    );
-                    ui.horizontal(|ui| {
-                        let color = if self.config.enabled { SUCCESS } else { MUTED };
-                        self.icons.paint(
-                            ui,
-                            if self.config.enabled {
-                                "eye"
-                            } else {
-                                "eye-off"
-                            },
-                            egui::Rect::from_min_size(ui.cursor().min, Vec2::splat(14.)),
-                            color,
-                        );
-                        ui.add_space(20.);
-                        ui.label(
-                            RichText::new(if self.config.enabled {
-                                "Оверлей включён"
-                            } else {
-                                "Оверлей скрыт"
-                            })
-                            .small()
-                            .color(color),
-                        );
-                    });
-                });
-            });
-        egui::CentralPanel::default()
-            .frame(
-                egui::Frame::new()
-                    .fill(if self.config.light {
-                        Color32::from_rgb(247, 248, 250)
-                    } else {
-                        BG
-                    })
-                    .inner_margin(24),
-            )
-            .show(root, |ui| {
-                self.header(ui);
-                egui::ScrollArea::vertical()
-                    .id_salt("page-content")
-                    .auto_shrink([false, false])
-                    .show(ui, |ui| match self.page {
-                        Page::Home => self.home(ui),
-                        Page::Editor => {
-                            self.layer_controls(ui);
-                            let unlocked = !self.config.active().layer().locked;
-                            ui.add_enabled_ui(unlocked, |ui| self.editor(ui));
-                        }
-                        Page::Draw => {
-                            self.config.make_editable();
-                            let unlocked = !self.config.active().layer().locked;
-                            ui.add_enabled_ui(unlocked, |ui| self.draw(ui));
-                        }
-                        Page::Profiles => self.profiles(ui),
-                        Page::Monitors => self.monitors(ui),
-                        Page::Apps => self.apps(ui),
-                        Page::Settings => self.settings(ui),
-                        Page::Keys => self.keys(ui),
-                        Page::About => self.about(ui),
-                    });
-            });
+        design::begin(ctx, self.config.light, &self.config.ui);
+        self.shell(root);
         self.notification_overlay(ctx);
         self.message_overlay(ctx);
         if let Some(id) = self.delete_id {
@@ -1765,9 +1465,15 @@ impl eframe::App for App {
                 });
         }
         self.finish_update(ctx);
+        if let Some(mut review) = self.review.take() {
+            review.frame(self, ctx, ui_started.elapsed());
+            self.review = Some(review);
+        }
     }
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
-        let _ = self.store.save(&self.config);
+        if self.review.is_none() {
+            let _ = self.store.save(&self.config);
+        }
     }
 }
 impl App {
@@ -1882,33 +1588,4 @@ fn parse_hex(s: &str) -> Option<[u8; 4]> {
             255
         },
     ])
-}
-fn style(ctx: &egui::Context, light: bool) {
-    let mut visuals = if light {
-        egui::Visuals::light()
-    } else {
-        egui::Visuals::dark()
-    };
-    visuals.panel_fill = if light {
-        Color32::from_rgb(247, 248, 250)
-    } else {
-        BG
-    };
-    visuals.window_fill = if light { Color32::WHITE } else { SURFACE };
-    visuals.selection.bg_fill = SECONDARY;
-    visuals.selection.stroke = egui::Stroke::new(1., TEXT);
-    if !light {
-        visuals.override_text_color = Some(TEXT);
-        visuals.widgets.inactive.bg_fill = SURFACE;
-        visuals.widgets.inactive.weak_bg_fill = SURFACE;
-        visuals.widgets.inactive.bg_stroke = egui::Stroke::new(1., BORDER);
-        visuals.widgets.hovered.bg_fill = BORDER;
-        visuals.widgets.active.bg_fill = SECONDARY;
-    }
-    ctx.set_visuals(visuals);
-    let mut s = (*ctx.global_style()).clone();
-    s.spacing.item_spacing = Vec2::new(8., 8.);
-    s.spacing.button_padding = Vec2::new(10., 7.);
-    s.animation_time = 0.;
-    ctx.set_global_style(s);
 }

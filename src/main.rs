@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod clipboard;
+mod design;
 mod diagnostics;
 mod i18n;
 mod icons;
@@ -17,17 +18,31 @@ fn main() -> eframe::Result {
         native::notify_ready(&std::env::current_exe().unwrap_or_default());
         return Ok(());
     }
-    let Some(_instance) = native::Instance::acquire() else {
-        return Ok(());
+    let review = ui::review::Review::from_args();
+    let _instance = if review.is_none() {
+        match native::Instance::acquire() {
+            Some(i) => Some(i),
+            None => return Ok(()),
+        }
+    } else {
+        None
     };
-    let store = match storage::Store::new() {
+    let store = match if let Some(r) = &review {
+        Ok(storage::Store { root: r.output() })
+    } else {
+        storage::Store::new()
+    } {
         Ok(s) => s,
         Err(e) => {
             eprintln!("{e}");
             return Ok(());
         }
     };
-    let (mut config, warning) = store.load();
+    let (mut config, warning) = if review.is_some() {
+        (model::Config::default(), None)
+    } else {
+        store.load()
+    };
     config.enabled = config.start_enabled;
     let icon = image::load_from_memory(include_bytes!("../assets/logo.png"))
         .expect("embedded logo")
@@ -35,7 +50,7 @@ fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()
             .with_title("SwiftCrosshair")
-            .with_inner_size([1160., 780.])
+            .with_inner_size([1280., 860.])
             .with_min_inner_size([760., 460.])
             .with_drag_and_drop(true)
             .with_icon(eframe::egui::IconData {
@@ -49,6 +64,6 @@ fn main() -> eframe::Result {
     eframe::run_native(
         "SwiftCrosshair",
         options,
-        Box::new(move |cc| Ok(Box::new(ui::App::new(cc, store, config, warning)))),
+        Box::new(move |cc| Ok(Box::new(ui::App::new(cc, store, config, warning, review)))),
     )
 }

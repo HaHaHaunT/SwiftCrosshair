@@ -1,0 +1,46 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.34s
+   Compiling swiftcrosshair v0.3.0 (<workspace>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.69s
+     Running unittests src\main.rs (target\debug\build\swiftcrosshair/1b0bab9133b605fd\out\swiftcrosshair-1b0bab9133b605fd.exe)
+
+running 24 tests
+test library::tests::render_preset_gallery ... ignored, Writes the actual rendered preset contact sheet for visual review
+test native::tests::windows_overlay_contract ... ignored, Creates a short-lived real Win32 overlay on an interactive desktop
+test native::tests::negative_coordinates_and_fallback ... ok
+test native::tests::hotkey_parser ... ok
+test pixel::tests::fill_undo_symmetry ... ok
+test pixel::tests::continuous_stroke_resize_selection_and_transform ... ok
+test design::tests::preferences_default_and_roundtrip ... ok
+test model::tests::app_rules_and_profiles ... ok
+test library::tests::original_presets_match_first_release_exactly ... ok
+test model::tests::sanitizes_invalid_profiles ... ok
+test library::tests::library_upgrade_preserves_user_profiles_and_bindings ... ok
+test window_mode::tests::borderless_restore_contract ... ignored, Creates and resizes a temporary window on the interactive desktop
+test window_mode::tests::style_masks_preserve_rendering_and_input_flags ... ok
+test icons::tests::embedded_icons_render ... ok
+test storage::tests::migration_preserves_v1_user_data ... ok
+test storage::tests::atomic_backup_and_recovery ... ok
+test render::tests::centered_and_offset ... ok
+test render::tests::alpha_composition_and_layer_visibility ... ok
+test storage::tests::ui_preferences_preserve_v2_profiles_and_settings ... ok
+test storage::tests::collection_is_portable_and_transactional ... ok
+test storage::tests::portable_profile_and_png_roundtrip ... ok
+test render::tests::image_anchor_rotation ... ok
+test storage::tests::rejects_tampering_and_unsafe_shapes ... ok
+test library::tests::recipes_are_structurally_distinct ... ok
+
+test result: ok. 21 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 5.54s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running unittests src\main.rs (target\debug\build\swiftcrosshair/1b0bab9133b605fd\out\swiftcrosshair-1b0bab9133b605fd.exe)
+
+running 2 tests
+test native::tests::windows_overlay_contract ... ok
+test window_mode::tests::borderless_restore_contract ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 8.75s
+
+Collected notices for 166 packages.
+   Compiling swiftcrosshair v0.3.0 (<workspace>)
+    Finished `release` profile [optimized] target(s) in 26.79s
+Ready: <workspace>\dist\SwiftCrosshair/SwiftCrosshair.exe

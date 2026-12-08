@@ -1,20 +1,9 @@
 use eframe::egui::{self, Color32, TextureHandle, Vec2};
 use std::collections::HashMap;
-pub const BG: Color32 = Color32::from_rgb(13, 14, 18);
-pub const SIDEBAR: Color32 = Color32::from_rgb(21, 23, 29);
-pub const SURFACE: Color32 = Color32::from_rgb(28, 31, 39);
-pub const BORDER: Color32 = Color32::from_rgb(43, 48, 59);
-pub const PRIMARY: Color32 = Color32::from_rgb(0, 200, 240);
-pub const SECONDARY: Color32 = Color32::from_rgb(22, 132, 255);
-pub const TEXT: Color32 = Color32::from_rgb(241, 243, 245);
-pub const MUTED: Color32 = Color32::from_rgb(133, 141, 156);
-pub const SUCCESS: Color32 = Color32::from_rgb(52, 211, 153);
-pub const DANGER: Color32 = Color32::from_rgb(248, 113, 113);
 #[derive(Hash, PartialEq, Eq)]
 struct Key {
     name: &'static str,
     px: u32,
-    color: [u8; 4],
     size: u32,
     dpi: u32,
 }
@@ -28,14 +17,13 @@ impl Icons {
         ui: &egui::Ui,
         name: &'static str,
         size: f32,
-        color: Color32,
+        _color: Color32,
     ) -> TextureHandle {
         let dpi = ui.ctx().pixels_per_point();
         let px = (size * dpi).round().max(1.) as u32;
         let key = Key {
             name,
             px,
-            color: color.to_array(),
             size: size.to_bits(),
             dpi: dpi.to_bits(),
         };
@@ -45,14 +33,13 @@ impl Icons {
         if self.cache.len() >= 384 {
             self.cache.clear();
         }
-        let svg = source(name).replace(
-            "currentColor",
-            &format!("#{:02x}{:02x}{:02x}", color.r(), color.g(), color.b()),
-        );
+        // Neutral masks are reused through theme/hover transitions; GPU tinting
+        // avoids creating a new SVG raster for every intermediate color.
+        let svg = source(name).replace("currentColor", "#ffffff");
         let r = crate::render::svg_raster(&svg, px).expect("validated embedded Lucide SVG");
         let image = egui::ColorImage::from_rgba_unmultiplied([px as usize, px as usize], &r.rgba);
         let t = ui.ctx().load_texture(
-            format!("lucide:{name}:{px}:{color:?}"),
+            format!("lucide:{name}:{px}"),
             image,
             egui::TextureOptions::LINEAR,
         );
@@ -65,7 +52,7 @@ impl Icons {
             t.id(),
             rect,
             egui::Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1., 1.)),
-            color_with_alpha(color.a()),
+            color,
         );
     }
     pub fn button(
@@ -90,19 +77,43 @@ impl Icons {
         danger: bool,
         width: Option<f32>,
     ) -> egui::Response {
-        let font = egui::FontId::proportional(14.);
+        self.control(ui, name, label, size, active, danger, width, false)
+    }
+    pub fn nav(
+        &mut self,
+        ui: &mut egui::Ui,
+        name: &'static str,
+        label: &str,
+        active: bool,
+        width: f32,
+    ) -> egui::Response {
+        self.control(ui, name, label, 20., active, false, Some(width), true)
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn control(
+        &mut self,
+        ui: &mut egui::Ui,
+        name: &'static str,
+        label: &str,
+        size: f32,
+        active: bool,
+        danger: bool,
+        width: Option<f32>,
+        nav: bool,
+    ) -> egui::Response {
+        let theme = crate::design::theme(ui.ctx());
+        let c = theme.colors;
         let color = if danger {
-            DANGER
+            c.danger
         } else if active {
-            PRIMARY
-        } else if ui.visuals().dark_mode {
-            TEXT
+            c.primary
         } else {
-            Color32::from_rgb(28, 31, 39)
+            c.text
         };
+        let font = egui::FontId::proportional(14.);
         let galley = ui.painter().layout_no_wrap(label.to_string(), font, color);
         let w = width.unwrap_or(
-            size + 20.
+            size + 24.
                 + if label.is_empty() {
                     0.
                 } else {
@@ -110,50 +121,68 @@ impl Icons {
                 },
         );
         let (rect, response) =
-            ui.allocate_exact_size(Vec2::new(w, size.max(16.) + 16.), egui::Sense::click());
-        let fill = if active {
-            if ui.visuals().dark_mode {
-                Color32::from_rgb(15, 48, 60)
+            ui.allocate_exact_size(Vec2::new(w, size.max(16.) + 20.), egui::Sense::click());
+        let hover = crate::design::animate(
+            ui.ctx(),
+            response.id.with("hover"),
+            if response.hovered() { 1. } else { 0. },
+            crate::design::HOVER,
+        );
+        let press = crate::design::animate(
+            ui.ctx(),
+            response.id.with("press"),
+            if response.is_pointer_button_down_on() {
+                1.
             } else {
-                Color32::from_rgb(210, 242, 250)
-            }
-        } else if response.hovered() {
-            if ui.visuals().dark_mode {
-                BORDER
-            } else {
-                Color32::from_gray(220)
-            }
+                0.
+            },
+            crate::design::PRESS,
+        );
+        let r = rect.shrink(press * 0.7);
+        if nav && !active {
+            ui.painter()
+                .rect_filled(r, 10, c.primary.gamma_multiply(hover * 0.07));
         } else {
-            Color32::TRANSPARENT
-        };
-        ui.painter().rect_filled(rect, 6, fill);
+            crate::design::surface(ui, r, 10, active, hover);
+        }
+        if theme.glass && !active && !nav {
+            let painter = ui.painter().with_clip_rect(r.shrink(5.));
+            crate::design::gradient(
+                &painter,
+                r.shrink(5.),
+                Color32::from_white_alpha(if ui.visuals().dark_mode { 5 } else { 28 }),
+                Color32::TRANSPARENT,
+            );
+        }
         let icon_rect = egui::Rect::from_center_size(
-            egui::pos2(rect.left() + 10. + size / 2., rect.center().y),
-            Vec2::splat(size),
+            egui::pos2(r.left() + 12. + size / 2., r.center().y),
+            Vec2::splat(size) * (1. - press * 0.02),
         );
         self.paint(
             ui,
             name,
             icon_rect,
-            if active || danger { color } else { MUTED },
+            if active || danger { color } else { c.muted },
         );
         if !label.is_empty() {
             ui.painter().galley(
-                egui::pos2(
-                    icon_rect.right() + 9.,
-                    rect.center().y - galley.size().y / 2.,
-                ),
+                egui::pos2(icon_rect.right() + 9., r.center().y - galley.size().y / 2.),
                 galley,
                 color,
+            );
+        }
+        if response.has_focus() {
+            ui.painter().rect_stroke(
+                r.expand(2.),
+                12,
+                egui::Stroke::new(1.5, c.primary),
+                egui::StrokeKind::Outside,
             );
         }
         response
             .widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), label));
         response
     }
-}
-fn color_with_alpha(a: u8) -> Color32 {
-    Color32::from_rgba_unmultiplied(255, 255, 255, a)
 }
 fn source(name: &str) -> &'static str {
     match name {
