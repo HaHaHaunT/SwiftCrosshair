@@ -1,0 +1,5 @@
+Package: zerocopy-derive
+Version: 0.8.66
+License: BSD-2-Clause OR Apache-2.0 OR MIT
+Authors: 
+Source: https://github.com/google/zerocopy

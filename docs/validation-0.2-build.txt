@@ -1,0 +1,39 @@
+    Checking swiftcrosshair v0.2.0 (C:\Users\HaunTed\Documents\ChatGPT\Crosshair Haunted)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.27s
+   Compiling swiftcrosshair v0.2.0 (C:\Users\HaunTed\Documents\ChatGPT\Crosshair Haunted)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.34s
+     Running unittests src\main.rs (target\debug\build\swiftcrosshair/826a841676264ec2\out\swiftcrosshair-826a841676264ec2.exe)
+
+running 17 tests
+test native::tests::windows_overlay_contract ... ignored, Creates a short-lived real Win32 overlay on an interactive desktop
+test native::tests::negative_coordinates_and_fallback ... ok
+test native::tests::hotkey_parser ... ok
+test pixel::tests::continuous_stroke_resize_selection_and_transform ... ok
+test pixel::tests::fill_undo_symmetry ... ok
+test model::tests::app_rules_and_profiles ... ok
+test model::tests::sanitizes_invalid_profiles ... ok
+test icons::tests::embedded_icons_render ... ok
+test storage::tests::migration_preserves_v1_user_data ... ok
+test storage::tests::atomic_backup_and_recovery ... ok
+test render::tests::centered_and_offset ... ok
+test storage::tests::collection_is_portable_and_transactional ... ok
+test render::tests::alpha_composition_and_layer_visibility ... ok
+test render::tests::image_anchor_rotation ... ok
+test storage::tests::rejects_tampering_and_unsafe_shapes ... ok
+test storage::tests::portable_profile_and_png_roundtrip ... ok
+test library::tests::recipes_are_structurally_distinct ... ok
+
+test result: ok. 16 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 9.57s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s
+     Running unittests src\main.rs (target\debug\build\swiftcrosshair/826a841676264ec2\out\swiftcrosshair-826a841676264ec2.exe)
+
+running 1 test
+test native::tests::windows_overlay_contract ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 9.05s
+
+Collected notices for 166 packages.
+   Compiling swiftcrosshair v0.2.0 (C:\Users\HaunTed\Documents\ChatGPT\Crosshair Haunted)
+    Finished `release` profile [optimized] target(s) in 25.10s
+Ready: C:\Users\HaunTed\Documents\ChatGPT\Crosshair Haunted\dist\SwiftCrosshair/SwiftCrosshair.exe

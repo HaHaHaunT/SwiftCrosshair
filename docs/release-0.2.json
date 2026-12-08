@@ -1,0 +1,7 @@
+{
+  "version": "0.2.0",
+  "target": "x86_64-pc-windows-gnu",
+  "rust": "1.100.1",
+  "bytes": 7466496,
+  "sha256": "F6AA146C6AD7E1CF162AC23A372292CB4F762D8E86D2F1374860CA6273EF1A2E"
+}

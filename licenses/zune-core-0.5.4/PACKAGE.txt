@@ -1,0 +1,5 @@
+Package: zune-core
+Version: 0.5.4
+License: MIT OR Apache-2.0 OR Zlib
+Authors: 
+Source: https://github.com/etemesi254/zune-image

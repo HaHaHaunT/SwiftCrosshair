@@ -1,0 +1,5 @@
+Package: digest
+Version: 0.11.3
+License: MIT OR Apache-2.0
+Authors: RustCrypto Developers
+Source: https://github.com/RustCrypto/traits

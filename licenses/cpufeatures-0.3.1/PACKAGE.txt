@@ -1,0 +1,5 @@
+Package: cpufeatures
+Version: 0.3.1
+License: MIT OR Apache-2.0
+Authors: RustCrypto Developers
+Source: https://github.com/RustCrypto/utils

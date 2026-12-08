@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
-pub const FORMAT_VERSION: u32 = 1;
+pub const FORMAT_VERSION: u32 = 2;
+pub const HOTKEY_COUNT: usize = 9;
 pub const MAX_CANVAS: u32 = 256;
 pub const MAX_PNG_BYTES: u64 = 16 * 1024 * 1024;
 
@@ -112,10 +113,7 @@ impl Raster {
 }
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
-pub struct Profile {
-    pub id: u64,
-    pub name: String,
-    pub favorite: bool,
+pub struct Element {
     pub mode: Mode,
     pub geometry: Geometry,
     pub raster: Option<Raster>,
@@ -127,13 +125,12 @@ pub struct Profile {
     pub opacity: f32,
     pub rotation: f32,
     pub offset: [i32; 2],
+    pub scale: f32,
+    pub tint: [u8; 4],
 }
-impl Default for Profile {
+impl Default for Element {
     fn default() -> Self {
         Self {
-            id: 1,
-            name: "Новый прицел".into(),
-            favorite: false,
             mode: Mode::Geometry,
             geometry: Geometry::default(),
             raster: None,
@@ -145,12 +142,13 @@ impl Default for Profile {
             opacity: 1.,
             rotation: 0.,
             offset: [0, 0],
+            scale: 1.,
+            tint: [255; 4],
         }
     }
 }
-impl Profile {
+impl Element {
     pub fn sanitize(&mut self) {
-        self.name = self.name.chars().take(100).collect();
         fn f(v: &mut f32, min: f32, max: f32, default: f32) {
             *v = if v.is_finite() {
                 v.clamp(min, max)
@@ -162,6 +160,7 @@ impl Profile {
         f(&mut self.height, 1., 512., 32.);
         f(&mut self.opacity, 0., 1., 1.);
         f(&mut self.rotation, 0., 360., 0.);
+        f(&mut self.scale, 0.1, 8., 1.);
         for a in &mut self.anchor {
             f(a, 0., 1., 0.5);
         }
@@ -191,6 +190,196 @@ impl Profile {
         }
     }
 }
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Layer {
+    pub id: u64,
+    pub name: String,
+    pub visible: bool,
+    pub locked: bool,
+    pub group: String,
+    pub element: Element,
+}
+impl Default for Layer {
+    fn default() -> Self {
+        Self {
+            id: 1,
+            name: "Основа".into(),
+            visible: true,
+            locked: false,
+            group: String::new(),
+            element: Element::default(),
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Category {
+    Minimal,
+    Dots,
+    Classic,
+    Tactical,
+    Geometry,
+    Contrast,
+    Round,
+    Unusual,
+    Fps,
+    #[default]
+    User,
+}
+impl Category {
+    pub const ALL: [Self; 10] = [
+        Self::Minimal,
+        Self::Dots,
+        Self::Classic,
+        Self::Tactical,
+        Self::Geometry,
+        Self::Contrast,
+        Self::Round,
+        Self::Unusual,
+        Self::Fps,
+        Self::User,
+    ];
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Minimal => "Минималистичные",
+            Self::Dots => "Точки",
+            Self::Classic => "Классические",
+            Self::Tactical => "Тактические",
+            Self::Geometry => "Геометрические",
+            Self::Contrast => "Контрастные",
+            Self::Round => "Круглые",
+            Self::Unusual => "Необычные",
+            Self::Fps => "Для FPS",
+            Self::User => "Пользовательские",
+        }
+    }
+}
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Profile {
+    pub id: u64,
+    pub name: String,
+    pub author: String,
+    pub favorite: bool,
+    pub builtin: bool,
+    pub category: Category,
+    pub last_used: u64,
+    pub layers: Vec<Layer>,
+    pub selected_layer: u64,
+    pub offset: [i32; 2],
+    pub global_scale: f32,
+    pub global_opacity: f32,
+}
+impl Default for Profile {
+    fn default() -> Self {
+        Self {
+            id: 1,
+            name: "Новый прицел".into(),
+            author: String::new(),
+            favorite: false,
+            builtin: false,
+            category: Category::User,
+            last_used: 0,
+            layers: vec![Layer::default()],
+            selected_layer: 1,
+            offset: [0, 0],
+            global_scale: 1.,
+            global_opacity: 1.,
+        }
+    }
+}
+impl std::ops::Deref for Profile {
+    type Target = Element;
+    fn deref(&self) -> &Element {
+        &self.layers[self.layer_index()].element
+    }
+}
+impl std::ops::DerefMut for Profile {
+    fn deref_mut(&mut self) -> &mut Element {
+        let i = self.layer_index();
+        &mut self.layers[i].element
+    }
+}
+impl Profile {
+    pub fn layer_index(&self) -> usize {
+        self.layers
+            .iter()
+            .position(|l| l.id == self.selected_layer)
+            .unwrap_or(0)
+    }
+    pub fn layer(&self) -> &Layer {
+        &self.layers[self.layer_index()]
+    }
+    pub fn layer_mut(&mut self) -> &mut Layer {
+        let i = self.layer_index();
+        &mut self.layers[i]
+    }
+    pub fn pixel_bytes(&self) -> usize {
+        self.layers
+            .iter()
+            .filter_map(|l| l.element.raster.as_ref())
+            .map(|r| r.rgba.len())
+            .sum()
+    }
+    pub fn sanitize(&mut self) {
+        self.name = self.name.chars().take(100).collect();
+        self.author = self.author.chars().take(100).collect();
+        if self.layers.is_empty() {
+            self.layers.push(Layer::default());
+        }
+        self.layers.truncate(64);
+        let mut ids = std::collections::HashSet::new();
+        for l in self.layers.iter_mut() {
+            if !ids.insert(l.id) {
+                l.id = 1;
+                while ids.contains(&l.id) {
+                    l.id += 1;
+                }
+                ids.insert(l.id);
+            }
+            l.name = l.name.chars().take(80).collect();
+            l.group = l.group.chars().take(40).collect();
+            l.element.sanitize();
+        }
+        if !self.layers.iter().any(|l| l.id == self.selected_layer) {
+            self.selected_layer = self.layers[0].id;
+        }
+        self.global_scale = if self.global_scale.is_finite() {
+            self.global_scale.clamp(0.1, 8.)
+        } else {
+            1.
+        };
+        self.global_opacity = if self.global_opacity.is_finite() {
+            self.global_opacity.clamp(0., 1.)
+        } else {
+            1.
+        };
+        for v in &mut self.offset {
+            *v = (*v).clamp(-16000, 16000);
+        }
+    }
+    pub fn add_layer(&mut self, element: Element, name: &str) {
+        if self.layers.len() >= 64 {
+            return;
+        }
+        let id = self.layers.iter().map(|l| l.id).max().unwrap_or(0) + 1;
+        self.layers.push(Layer {
+            id,
+            name: name.into(),
+            element,
+            ..Layer::default()
+        });
+        self.selected_layer = id;
+    }
+    pub fn user_copy(&self, id: u64) -> Self {
+        let mut p = self.clone();
+        p.id = id;
+        p.builtin = false;
+        p.category = Category::User;
+        p.name = format!("{} / копия", p.name);
+        p
+    }
+}
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MonitorMode {
     #[default]
@@ -207,9 +396,38 @@ pub enum AppMode {
     Exclude,
 }
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct AppRule {
     pub path: String,
     pub profile: Option<u64>,
+    pub name: String,
+    pub monitor: Option<MonitorMode>,
+    pub offset: [i32; 2],
+    pub show: bool,
+}
+impl Default for AppRule {
+    fn default() -> Self {
+        Self {
+            path: String::new(),
+            profile: None,
+            name: String::new(),
+            monitor: None,
+            offset: [0, 0],
+            show: true,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum CenterMode {
+    #[default]
+    Screen,
+    Client,
+    Manual,
+}
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Palette {
+    pub name: String,
+    pub colors: Vec<[u8; 4]>,
 }
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -221,66 +439,44 @@ pub struct Config {
     pub monitor: MonitorMode,
     pub app_mode: AppMode,
     pub apps: Vec<AppRule>,
-    pub hotkeys: [String; 4],
+    pub hotkeys: Vec<String>,
     pub start_tray: bool,
     pub start_enabled: bool,
     pub light: bool,
+    pub center: CenterMode,
+    pub manual_position: [i32; 2],
+    pub compact: bool,
+    pub palettes: Vec<Palette>,
+    pub recent_colors: Vec<[u8; 4]>,
 }
 impl Default for Config {
     fn default() -> Self {
-        let mut profiles = Vec::new();
-        for (i, (name, shape, color)) in [
-            ("Swift / Cyan", Shape::Gap, [0, 200, 240, 255]),
-            ("Precision / Mint", Shape::Dot, [52, 211, 153, 255]),
-            ("Classic / White", Shape::Cross, [241, 243, 245, 255]),
-            ("Tactical / Lime", Shape::Tee, [163, 230, 53, 255]),
-            ("Orbit / Cyan", Shape::Circle, [0, 200, 240, 255]),
-            ("Arrow / Amber", Shape::Chevron, [251, 191, 36, 255]),
-            ("Box / Ice", Shape::Square, [186, 230, 253, 255]),
-            ("Diamond / Rose", Shape::Diamond, [251, 113, 133, 255]),
-            ("Micro / White", Shape::Gap, [255, 255, 255, 255]),
-            ("Focus / Green", Shape::Circle, [74, 222, 128, 255]),
-            ("Range / Blue", Shape::Cross, [22, 132, 255, 255]),
-            ("Scout / Orange", Shape::Tee, [251, 146, 60, 255]),
-            ("Needle / Cyan", Shape::Chevron, [34, 211, 238, 255]),
-            ("Frame / Violet", Shape::Square, [167, 139, 250, 255]),
-            ("Gem / White", Shape::Diamond, [255, 255, 255, 255]),
-            ("Pin / Red", Shape::Dot, [248, 113, 113, 255]),
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            let mut p = Profile {
-                id: (i + 1) as u64,
-                name: name.into(),
-                favorite: i < 3,
-                ..Profile::default()
-            };
-            p.geometry.shape = shape;
-            p.geometry.color = color;
-            p.geometry.length = 6. + (i % 4) as f32 * 2.;
-            p.geometry.gap = 2. + (i % 3) as f32 * 2.;
-            p.geometry.dot = i == 9;
-            p.geometry.size = if i == 8 { 36. } else { 64. };
-            profiles.push(p);
-        }
+        let profiles = crate::library::presets();
         Self {
             version: FORMAT_VERSION,
             profiles,
-            active: 1,
+            active: 10000,
             enabled: false,
             monitor: MonitorMode::Primary,
             app_mode: AppMode::Always,
             apps: vec![],
-            hotkeys: [
-                "Ctrl+Alt+X".into(),
-                "Ctrl+Alt+E".into(),
-                "Ctrl+Alt+Right".into(),
-                "Ctrl+Alt+Left".into(),
-            ],
+            hotkeys: default_hotkeys(),
             start_tray: false,
             start_enabled: false,
             light: false,
+            center: CenterMode::Screen,
+            manual_position: [0, 0],
+            compact: false,
+            palettes: vec![Palette {
+                name: "Swift".into(),
+                colors: vec![
+                    [0, 200, 240, 255],
+                    [241, 243, 245, 255],
+                    [52, 211, 153, 255],
+                    [248, 113, 113, 255],
+                ],
+            }],
+            recent_colors: vec![],
         }
     }
 }
@@ -314,18 +510,21 @@ impl Config {
             .position(|p| p.id == self.active)
             .unwrap_or(0) as i32;
         let n = self.profiles.len() as i32;
-        self.active = self.profiles[(i + delta).rem_euclid(n) as usize].id;
+        self.select(self.profiles[(i + delta).rem_euclid(n) as usize].id);
     }
     pub fn sanitize(&mut self) {
         if self.profiles.is_empty() {
             self.profiles = Self::default().profiles;
         }
-        self.profiles.truncate(128);
+        self.profiles.truncate(512);
         let mut ids = std::collections::HashSet::new();
-        for (i, p) in self.profiles.iter_mut().enumerate() {
+        for p in self.profiles.iter_mut() {
             p.sanitize();
             if !ids.insert(p.id) {
-                p.id = 1_000_000 + i as u64;
+                p.id = 1;
+                while ids.contains(&p.id) {
+                    p.id += 1;
+                }
                 ids.insert(p.id);
             }
         }
@@ -333,12 +532,43 @@ impl Config {
             self.active = self.profiles[0].id;
         }
         self.apps.truncate(256);
+        let defaults = default_hotkeys();
+        self.hotkeys.resize(HOTKEY_COUNT, String::new());
+        for (k, d) in self.hotkeys.iter_mut().zip(defaults) {
+            if k.is_empty() {
+                *k = d;
+            }
+        }
+        self.palettes.truncate(16);
+        for p in &mut self.palettes {
+            p.colors.truncate(64);
+        }
+        self.recent_colors.truncate(16);
+    }
+    pub fn make_editable(&mut self) {
+        if self.active().builtin {
+            let p = self.active().user_copy(self.next_id());
+            self.active = p.id;
+            self.profiles.push(p);
+        }
+    }
+    pub fn select(&mut self, id: u64) {
+        if let Some(p) = self.profiles.iter_mut().find(|p| p.id == id) {
+            self.active = id;
+            p.last_used = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs();
+        }
     }
     pub fn effective(&self, path: &str) -> Option<&Profile> {
         if !self.enabled {
             return None;
         }
         let rule = self.apps.iter().find(|r| r.path.eq_ignore_ascii_case(path));
+        if rule.is_some_and(|r| !r.show) {
+            return None;
+        }
         if (self.app_mode == AppMode::Include && rule.is_none())
             || (self.app_mode == AppMode::Exclude && rule.is_some())
         {
@@ -351,6 +581,22 @@ impl Config {
         )
     }
 }
+pub fn default_hotkeys() -> Vec<String> {
+    [
+        "Ctrl+Alt+X",
+        "Ctrl+Alt+E",
+        "Ctrl+Alt+Right",
+        "Ctrl+Alt+Left",
+        "Ctrl+Alt+Up",
+        "Ctrl+Alt+Down",
+        "Ctrl+Alt+PageUp",
+        "Ctrl+Alt+PageDown",
+        "Ctrl+Alt+C",
+    ]
+    .map(str::to_owned)
+    .to_vec()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -362,11 +608,13 @@ mod tests {
         };
         c.apps.push(AppRule {
             path: "C:\\Game.exe".into(),
-            profile: Some(2),
+            profile: Some(10001),
+            show: true,
+            ..AppRule::default()
         });
         c.app_mode = AppMode::Include;
         assert!(c.effective("other").is_none());
-        assert_eq!(c.effective("c:\\game.EXE").unwrap().id, 2);
+        assert_eq!(c.effective("c:\\game.EXE").unwrap().id, 10001);
         c.app_mode = AppMode::Exclude;
         assert!(c.effective("C:\\Game.exe").is_none());
         assert!(c.effective("other").is_some());
@@ -381,6 +629,24 @@ mod tests {
         let ids: std::collections::HashSet<_> = c.profiles.iter().map(|p| p.id).collect();
         assert_eq!(ids.len(), c.profiles.len());
         c.cycle(-1);
-        assert_eq!(c.active, 16);
+        assert_eq!(c.active, c.profiles.last().unwrap().id);
+        c.profiles[0].id = 1_000_002;
+        c.profiles[1].id = 7;
+        c.profiles[2].id = 7;
+        c.sanitize();
+        let ids: std::collections::HashSet<_> = c.profiles.iter().map(|p| p.id).collect();
+        assert_eq!(ids.len(), c.profiles.len());
+        let p = &mut c.profiles[0];
+        p.layers = vec![
+            Layer {
+                id: 1002,
+                ..Layer::default()
+            },
+            Layer::default(),
+            Layer::default(),
+        ];
+        p.sanitize();
+        let ids: std::collections::HashSet<_> = p.layers.iter().map(|l| l.id).collect();
+        assert_eq!(ids.len(), p.layers.len());
     }
 }

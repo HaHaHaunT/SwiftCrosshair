@@ -1,0 +1,39 @@
+{
+  "version": "0.2.0",
+  "binary_sha256": "F6AA146C6AD7E1CF162AC23A372292CB4F762D8E86D2F1374860CA6273EF1A2E",
+  "mode": "Final release, home UI idle, overlay disabled, diagnostics closed, fresh launch",
+  "seconds": 30.0473018,
+  "cpu_seconds": 0.21875,
+  "cpu_percent_one_core": 0.7280187800423398,
+  "samples": [
+    {
+      "seconds": 0.0007533,
+      "cpu_seconds": 0.0,
+      "working_set_mib": 86.16015625,
+      "private_mib": 105.125,
+      "handles": 375
+    },
+    {
+      "seconds": 10.0202532,
+      "cpu_seconds": 0.125,
+      "working_set_mib": 86.28515625,
+      "private_mib": 105.125,
+      "handles": 375
+    },
+    {
+      "seconds": 20.0269921,
+      "cpu_seconds": 0.15625,
+      "working_set_mib": 86.28515625,
+      "private_mib": 105.125,
+      "handles": 375
+    },
+    {
+      "seconds": 30.0424709,
+      "cpu_seconds": 0.21875,
+      "working_set_mib": 86.296875,
+      "private_mib": 105.0859375,
+      "handles": 372
+    }
+  ],
+  "timestamp_utc": "2026-12-08T08:42:16.7954616Z"
+}

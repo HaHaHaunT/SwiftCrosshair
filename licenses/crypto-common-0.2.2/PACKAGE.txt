@@ -1,0 +1,5 @@
+Package: crypto-common
+Version: 0.2.2
+License: MIT OR Apache-2.0
+Authors: RustCrypto Developers
+Source: https://github.com/RustCrypto/traits

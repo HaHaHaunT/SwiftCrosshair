@@ -1,0 +1,5 @@
+Package: hybrid-array
+Version: 0.4.15
+License: MIT OR Apache-2.0
+Authors: RustCrypto Developers
+Source: https://github.com/RustCrypto/hybrid-array

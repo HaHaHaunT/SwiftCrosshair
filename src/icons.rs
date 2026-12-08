@@ -157,6 +157,7 @@ fn color_with_alpha(a: u8) -> Color32 {
 }
 fn source(name: &str) -> &'static str {
     match name {
+        "layers" => include_str!("../assets/icons/layers.svg"),
         // Include only this application's selected subset, never the entire Lucide package.
         "house" => include_str!("../assets/icons/house.svg"),
         "crosshair" => include_str!("../assets/icons/crosshair.svg"),

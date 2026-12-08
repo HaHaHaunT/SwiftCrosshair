@@ -1,0 +1,5 @@
+Package: syn
+Version: 2.0.119
+License: MIT OR Apache-2.0
+Authors: David Tolnay <dtolnay@gmail.com>
+Source: https://github.com/dtolnay/syn

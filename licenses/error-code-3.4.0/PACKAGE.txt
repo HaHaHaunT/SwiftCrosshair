@@ -1,0 +1,5 @@
+Package: error-code
+Version: 3.4.0
+License: BSL-1.0
+Authors: Douman <douman@gmx.se>
+Source: https://github.com/DoumanAsh/error-code

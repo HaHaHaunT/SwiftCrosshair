@@ -1,0 +1,5 @@
+Package: half
+Version: 2.7.1
+License: MIT OR Apache-2.0
+Authors: Kathryn Long <squeeself@gmail.com>
+Source: https://github.com/VoidStarKat/half-rs

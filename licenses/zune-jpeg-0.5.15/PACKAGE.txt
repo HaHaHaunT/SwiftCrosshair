@@ -1,0 +1,5 @@
+Package: zune-jpeg
+Version: 0.5.15
+License: MIT OR Apache-2.0 OR Zlib
+Authors: caleb <etemesicaleb@gmail.com>
+Source: https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg

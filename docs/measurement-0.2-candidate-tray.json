@@ -1,0 +1,73 @@
+{
+  "version": "0.2.0",
+  "mode": "tray, static overlay enabled, diagnostics closed",
+  "seconds": 120.1200753,
+  "cpu_seconds": 0.046875,
+  "cpu_percent_one_core": 0.03902345206072311,
+  "samples": [
+    {
+      "seconds": 0.0064633,
+      "cpu_seconds": 0.0,
+      "working_set_mib": 103.734375,
+      "private_mib": 109.2578125,
+      "handles": 462
+    },
+    {
+      "seconds": 15.0408468,
+      "cpu_seconds": 0.0,
+      "working_set_mib": 103.72265625,
+      "private_mib": 109.234375,
+      "handles": 462
+    },
+    {
+      "seconds": 30.0524146,
+      "cpu_seconds": 0.03125,
+      "working_set_mib": 103.296875,
+      "private_mib": 108.7265625,
+      "handles": 458
+    },
+    {
+      "seconds": 45.0619249,
+      "cpu_seconds": 0.03125,
+      "working_set_mib": 103.296875,
+      "private_mib": 108.7265625,
+      "handles": 458
+    },
+    {
+      "seconds": 60.0678614,
+      "cpu_seconds": 0.046875,
+      "working_set_mib": 103.296875,
+      "private_mib": 108.7265625,
+      "handles": 458
+    },
+    {
+      "seconds": 75.0825241,
+      "cpu_seconds": 0.046875,
+      "working_set_mib": 103.296875,
+      "private_mib": 108.7265625,
+      "handles": 458
+    },
+    {
+      "seconds": 90.0919924,
+      "cpu_seconds": 0.046875,
+      "working_set_mib": 103.25,
+      "private_mib": 108.6640625,
+      "handles": 456
+    },
+    {
+      "seconds": 105.1026976,
+      "cpu_seconds": 0.046875,
+      "working_set_mib": 103.25,
+      "private_mib": 108.6640625,
+      "handles": 456
+    },
+    {
+      "seconds": 120.1163231,
+      "cpu_seconds": 0.046875,
+      "working_set_mib": 103.25,
+      "private_mib": 108.6640625,
+      "handles": 458
+    }
+  ],
+  "timestamp_utc": "2026-12-08T08:38:32.6152980Z"
+}

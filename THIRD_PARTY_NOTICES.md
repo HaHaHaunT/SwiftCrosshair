@@ -7,19 +7,26 @@ The supplied SwiftCrosshair brand belongs to its respective owner. It is not a L
 - accesskit 0.25.2 — MIT OR Apache-2.0. Source: https://github.com/AccessKit/accesskit. Notices: licenses/accesskit-0.25.2/
 - adler2 2.0.1 — 0BSD OR MIT OR Apache-2.0. Source: https://github.com/oyvindln/adler2. Notices: licenses/adler2-2.0.1/
 - ahash 0.8.16 — MIT OR Apache-2.0. Source: https://github.com/tkaitchuck/ahash. Notices: licenses/ahash-0.8.16/
+- arboard 3.7.0 — MIT OR Apache-2.0. Source: https://github.com/1Password/arboard. Notices: licenses/arboard-3.7.0/
 - arrayref 0.3.9 — BSD-2-Clause. Source: https://github.com/droundy/arrayref. Notices: licenses/arrayref-0.3.9/
 - arrayvec 0.7.9 — MIT OR Apache-2.0. Source: https://github.com/bluss/arrayvec. Notices: licenses/arrayvec-0.7.9/
 - autocfg 1.5.1 — Apache-2.0 OR MIT. Source: https://github.com/cuviper/autocfg. Notices: licenses/autocfg-1.5.1/
 - bitflags 2.13.2 — MIT OR Apache-2.0. Source: https://github.com/bitflags/bitflags. Notices: licenses/bitflags-2.13.2/
+- block-buffer 0.12.2 — MIT OR Apache-2.0. Source: https://github.com/RustCrypto/utils. Notices: licenses/block-buffer-0.12.2/
 - bytemuck 1.25.2 — Zlib OR Apache-2.0 OR MIT. Source: https://github.com/Lokathor/bytemuck. Notices: licenses/bytemuck-1.25.2/
 - bytemuck_derive 1.12.1 — Zlib OR Apache-2.0 OR MIT. Source: https://github.com/Lokathor/bytemuck. Notices: licenses/bytemuck_derive-1.12.1/
 - byteorder-lite 0.1.0 — Unlicense OR MIT. Source: https://github.com/image-rs/byteorder-lite. Notices: licenses/byteorder-lite-0.1.0/
 - cfg_aliases 0.2.2 — MIT. Source: https://github.com/katharostech/cfg_aliases. Notices: licenses/cfg_aliases-0.2.2/
 - cfg-if 1.0.5 — MIT OR Apache-2.0. Source: https://github.com/rust-lang/cfg-if. Notices: licenses/cfg-if-1.0.5/
+- clipboard-win 5.5.0 — BSL-1.0. Source: https://github.com/DoumanAsh/clipboard-win. Notices: licenses/clipboard-win-5.5.0/
 - color 0.3.3 — Apache-2.0 OR MIT. Source: https://github.com/linebender/color. Notices: licenses/color-0.3.3/
+- const-oid 0.10.3 — Apache-2.0 OR MIT. Source: https://github.com/RustCrypto/formats. Notices: licenses/const-oid-0.10.3/
+- cpufeatures 0.3.1 — MIT OR Apache-2.0. Source: https://github.com/RustCrypto/utils. Notices: licenses/cpufeatures-0.3.1/
 - crc32fast 1.5.6 — MIT OR Apache-2.0. Source: https://github.com/srijs/rust-crc32fast. Notices: licenses/crc32fast-1.5.6/
+- crypto-common 0.2.2 — MIT OR Apache-2.0. Source: https://github.com/RustCrypto/traits. Notices: licenses/crypto-common-0.2.2/
 - cursor-icon 1.2.0 — MIT OR Apache-2.0 OR Zlib. Source: https://github.com/rust-windowing/cursor-icon. Notices: licenses/cursor-icon-1.2.0/
 - data-url 0.3.2 — MIT OR Apache-2.0. Source: https://github.com/servo/rust-url. Notices: licenses/data-url-0.3.2/
+- digest 0.11.3 — MIT OR Apache-2.0. Source: https://github.com/RustCrypto/traits. Notices: licenses/digest-0.11.3/
 - directories 6.0.0 — MIT OR Apache-2.0. Source: https://github.com/soc/directories-rs. Notices: licenses/directories-6.0.0/
 - dirs-sys 0.5.0 — MIT OR Apache-2.0. Source: https://github.com/dirs-dev/dirs-sys-rs. Notices: licenses/dirs-sys-0.5.0/
 - document-features 0.2.12 — MIT OR Apache-2.0. Source: https://github.com/slint-ui/document-features. Notices: licenses/document-features-0.2.12/
@@ -34,7 +41,9 @@ The supplied SwiftCrosshair brand belongs to its respective owner. It is not a L
 - epaint 0.38.0 — MIT OR Apache-2.0. Source: https://github.com/emilk/egui/tree/main/crates/epaint. Notices: licenses/epaint-0.38.0/
 - epaint_default_fonts 0.38.0 — (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0. Source: https://github.com/emilk/egui/tree/main/crates/epaint_default_fonts. Notices: licenses/epaint_default_fonts-0.38.0/
 - equivalent 1.0.3 — Apache-2.0 OR MIT. Source: https://github.com/indexmap-rs/equivalent. Notices: licenses/equivalent-1.0.3/
+- error-code 3.4.0 — BSL-1.0. Source: https://github.com/DoumanAsh/error-code. Notices: licenses/error-code-3.4.0/
 - euclid 0.22.14 — MIT OR Apache-2.0. Source: https://github.com/servo/euclid. Notices: licenses/euclid-0.22.14/
+- fax 0.2.7 — MIT. Source: https://github.com/pdf-rs/fax. Notices: licenses/fax-0.2.7/
 - fdeflate 0.3.7 — MIT OR Apache-2.0. Source: https://github.com/image-rs/fdeflate. Notices: licenses/fdeflate-0.3.7/
 - fearless_simd 1.3.0 — Apache-2.0 OR MIT. Source: https://github.com/linebender/fearless_simd. Notices: licenses/fearless_simd-1.3.0/
 - fearless_simd_macros 0.1.0 — Apache-2.0 OR MIT. Source: https://github.com/linebender/fearless_simd. Notices: licenses/fearless_simd_macros-0.1.0/
@@ -54,8 +63,10 @@ The supplied SwiftCrosshair brand belongs to its respective owner. It is not a L
 - glutin_wgl_sys 0.6.1 — Apache-2.0. Source: https://github.com/rust-windowing/glutin. Notices: licenses/glutin_wgl_sys-0.6.1/
 - glutin-winit 0.5.0 — MIT. Source: https://github.com/rust-windowing/glutin. Notices: licenses/glutin-winit-0.5.0/
 - guillotiere 0.7.0 — MIT/Apache-2.0. Source: https://github.com/nical/guillotiere. Notices: licenses/guillotiere-0.7.0/
+- half 2.7.1 — MIT OR Apache-2.0. Source: https://github.com/VoidStarKat/half-rs. Notices: licenses/half-2.7.1/
 - harfrust 0.15.0 — MIT. Source: https://github.com/harfbuzz/harfrust. Notices: licenses/harfrust-0.15.0/
 - hashbrown 0.17.2 — MIT OR Apache-2.0. Source: https://github.com/rust-lang/hashbrown. Notices: licenses/hashbrown-0.17.2/
+- hybrid-array 0.4.15 — MIT OR Apache-2.0. Source: https://github.com/RustCrypto/hybrid-array. Notices: licenses/hybrid-array-0.4.15/
 - image 0.25.10 — MIT OR Apache-2.0. Source: https://github.com/image-rs/image. Notices: licenses/image-0.25.10/
 - imagesize 0.15.0 — MIT. Source: https://github.com/Roughsketch/imagesize. Notices: licenses/imagesize-0.15.0/
 - indexmap 2.14.2 — Apache-2.0 OR MIT. Source: https://github.com/indexmap-rs/indexmap. Notices: licenses/indexmap-2.14.2/
@@ -86,6 +97,7 @@ The supplied SwiftCrosshair brand belongs to its respective owner. It is not a L
 - proc-macro2 1.0.107 — MIT OR Apache-2.0. Source: https://github.com/dtolnay/proc-macro2. Notices: licenses/proc-macro2-1.0.107/
 - profiling 1.0.18 — MIT OR Apache-2.0. Source: https://github.com/aclysma/profiling. Notices: licenses/profiling-1.0.18/
 - pxfm 0.1.30 — BSD-3-Clause OR Apache-2.0. Source: https://github.com/awxkee/pxfm. Notices: licenses/pxfm-0.1.30/
+- quick-error 2.0.1 — MIT/Apache-2.0. Source: http://github.com/tailhook/quick-error. Notices: licenses/quick-error-2.0.1/
 - quote 1.0.47 — MIT OR Apache-2.0. Source: https://github.com/dtolnay/quote. Notices: licenses/quote-1.0.47/
 - raw-window-handle 0.6.2 — MIT OR Apache-2.0 OR Zlib. Source: https://github.com/rust-windowing/raw-window-handle. Notices: licenses/raw-window-handle-0.6.2/
 - read-fonts 0.46.0 — MIT OR Apache-2.0. Source: https://github.com/googlefonts/fontations. Notices: licenses/read-fonts-0.46.0/
@@ -100,6 +112,7 @@ The supplied SwiftCrosshair brand belongs to its respective owner. It is not a L
 - serde_derive 1.0.229 — MIT OR Apache-2.0. Source: https://github.com/serde-rs/serde. Notices: licenses/serde_derive-1.0.229/
 - serde_json 1.0.157 — MIT OR Apache-2.0. Source: https://github.com/serde-rs/json. Notices: licenses/serde_json-1.0.157/
 - serde_spanned 1.1.3 — MIT OR Apache-2.0. Source: https://github.com/toml-rs/toml. Notices: licenses/serde_spanned-1.1.3/
+- sha2 0.11.3 — MIT OR Apache-2.0. Source: https://github.com/RustCrypto/hashes. Notices: licenses/sha2-0.11.3/
 - simd-adler32 0.3.10 — MIT. Source: https://github.com/mcountryman/simd-adler32. Notices: licenses/simd-adler32-0.3.10/
 - simplecss 0.2.2 — Apache-2.0 OR MIT. Source: https://github.com/linebender/simplecss. Notices: licenses/simplecss-0.2.2/
 - siphasher 1.0.4 — MIT OR Apache-2.0. Source: https://github.com/jedisct1/rust-siphash. Notices: licenses/siphasher-1.0.4/
@@ -110,10 +123,12 @@ The supplied SwiftCrosshair brand belongs to its respective owner. It is not a L
 - static_assertions 1.1.0 — MIT OR Apache-2.0. Source: https://github.com/nvzqz/static-assertions-rs. Notices: licenses/static_assertions-1.1.0/
 - strict-num 0.1.1 — MIT. Source: https://github.com/RazrFalcon/strict-num. Notices: licenses/strict-num-0.1.1/
 - svgtypes 0.16.2 — Apache-2.0 OR MIT. Source: https://github.com/linebender/svgtypes. Notices: licenses/svgtypes-0.16.2/
+- syn 2.0.119 — MIT OR Apache-2.0. Source: https://github.com/dtolnay/syn. Notices: licenses/syn-2.0.119/
 - syn 3.0.10 — MIT OR Apache-2.0. Source: https://github.com/dtolnay/syn. Notices: licenses/syn-3.0.10/
 - synstructure 0.14.0 — MIT. Source: https://github.com/mystor/synstructure. Notices: licenses/synstructure-0.14.0/
 - thiserror 2.0.21 — MIT OR Apache-2.0. Source: https://github.com/dtolnay/thiserror. Notices: licenses/thiserror-2.0.21/
 - thiserror-impl 2.0.21 — MIT OR Apache-2.0. Source: https://github.com/dtolnay/thiserror. Notices: licenses/thiserror-impl-2.0.21/
+- tiff 0.11.3 — MIT. Source: https://github.com/image-rs/image-tiff. Notices: licenses/tiff-0.11.3/
 - tiny-skia 0.12.0 — BSD-3-Clause. Source: https://github.com/linebender/tiny-skia. Notices: licenses/tiny-skia-0.12.0/
 - tiny-skia-path 0.12.0 — BSD-3-Clause. Source: https://github.com/linebender/tiny-skia/tree/master/path. Notices: licenses/tiny-skia-path-0.12.0/
 - toml 1.2.3+spec-1.1.0 — MIT OR Apache-2.0. Source: https://github.com/toml-rs/toml. Notices: licenses/toml-1.2.3+spec-1.1.0/
@@ -122,6 +137,7 @@ The supplied SwiftCrosshair brand belongs to its respective owner. It is not a L
 - toml_writer 1.2.0+spec-1.1.0 — MIT OR Apache-2.0. Source: https://github.com/toml-rs/toml. Notices: licenses/toml_writer-1.2.0+spec-1.1.0/
 - tracing 0.1.44 — MIT. Source: https://github.com/tokio-rs/tracing. Notices: licenses/tracing-0.1.44/
 - tracing-core 0.1.36 — MIT. Source: https://github.com/tokio-rs/tracing. Notices: licenses/tracing-core-0.1.36/
+- typenum 1.20.1 — MIT OR Apache-2.0. Source: https://github.com/paholg/typenum. Notices: licenses/typenum-1.20.1/
 - unicode-general-category 1.1.0 — Apache-2.0. Source: https://github.com/yeslogic/unicode-general-category. Notices: licenses/unicode-general-category-1.1.0/
 - unicode-ident 1.0.27 — (MIT OR Apache-2.0) AND Unicode-3.0. Source: https://github.com/dtolnay/unicode-ident. Notices: licenses/unicode-ident-1.0.27/
 - unicode-properties 0.1.5 — (MIT OR Apache-2.0) AND Unicode-3.0. Source: https://github.com/unicode-rs/unicode-properties. Notices: licenses/unicode-properties-0.1.5/
@@ -132,6 +148,7 @@ The supplied SwiftCrosshair brand belongs to its respective owner. It is not a L
 - vello_cpu 0.4.0 — Apache-2.0 OR MIT. Source: https://github.com/linebender/vello. Notices: licenses/vello_cpu-0.4.0/
 - version_check 0.9.5 — MIT/Apache-2.0. Source: https://github.com/SergioBenitez/version_check. Notices: licenses/version_check-0.9.5/
 - web-time 1.1.0 — MIT OR Apache-2.0. Source: https://github.com/daxpedda/web-time. Notices: licenses/web-time-1.1.0/
+- weezl 0.1.12 — MIT OR Apache-2.0. Source: https://github.com/image-rs/weezl. Notices: licenses/weezl-0.1.12/
 - windows_x86_64_gnu 0.52.6 — MIT OR Apache-2.0. Source: https://github.com/microsoft/windows-rs. Notices: licenses/windows_x86_64_gnu-0.52.6/
 - windows-link 0.101.0 — MIT OR Apache-2.0. Source: https://github.com/microsoft/windows-rs. Notices: licenses/windows-link-0.101.0/
 - windows-link 0.2.1 — MIT OR Apache-2.0. Source: https://github.com/microsoft/windows-rs. Notices: licenses/windows-link-0.2.1/
@@ -146,7 +163,10 @@ The supplied SwiftCrosshair brand belongs to its respective owner. It is not a L
 - yoke 0.8.4 — Unicode-3.0. Source: https://github.com/unicode-org/icu4x. Notices: licenses/yoke-0.8.4/
 - yoke-derive 0.8.4 — Unicode-3.0. Source: https://github.com/unicode-org/icu4x. Notices: licenses/yoke-derive-0.8.4/
 - zerocopy 0.8.66 — BSD-2-Clause OR Apache-2.0 OR MIT. Source: https://github.com/google/zerocopy. Notices: licenses/zerocopy-0.8.66/
+- zerocopy-derive 0.8.66 — BSD-2-Clause OR Apache-2.0 OR MIT. Source: https://github.com/google/zerocopy. Notices: licenses/zerocopy-derive-0.8.66/
 - zerofrom 0.1.8 — Unicode-3.0. Source: https://github.com/unicode-org/icu4x. Notices: licenses/zerofrom-0.1.8/
 - zerofrom-derive 0.1.8 — Unicode-3.0. Source: https://github.com/unicode-org/icu4x. Notices: licenses/zerofrom-derive-0.1.8/
 - zlib-rs 0.6.9 — Zlib. Source: https://github.com/trifectatechfoundation/zlib-rs. Notices: licenses/zlib-rs-0.6.9/
 - zmij 1.0.23 — MIT. Source: https://github.com/dtolnay/zmij. Notices: licenses/zmij-1.0.23/
+- zune-core 0.5.4 — MIT OR Apache-2.0 OR Zlib. Source: https://github.com/etemesi254/zune-image. Notices: licenses/zune-core-0.5.4/
+- zune-jpeg 0.5.15 — MIT OR Apache-2.0 OR Zlib. Source: https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg. Notices: licenses/zune-jpeg-0.5.15/

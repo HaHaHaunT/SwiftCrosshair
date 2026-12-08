@@ -21,7 +21,7 @@ try {
     $dist = Join-Path $root 'dist/SwiftCrosshair'
     New-Item -ItemType Directory -Force $dist,(Join-Path $dist 'assets/icons') | Out-Null
     Copy-Item (Join-Path $root 'target/release/swiftcrosshair.exe') (Join-Path $dist 'SwiftCrosshair.exe') -Force
-    foreach($name in @('README.md','THIRD_PARTY_NOTICES.md','LICENSE')) { if(Test-Path (Join-Path $root $name)) { Copy-Item (Join-Path $root $name) $dist -Force } }
+    foreach($name in @('README.md','CHANGELOG.md','THIRD_PARTY_NOTICES.md','LICENSE')) { if(Test-Path (Join-Path $root $name)) { Copy-Item (Join-Path $root $name) $dist -Force } }
     Copy-Item (Join-Path $root 'licenses') $dist -Recurse -Force
     Copy-Item (Join-Path $root 'docs') $dist -Recurse -Force
     Copy-Item (Join-Path $root 'assets/icons/LICENSE') (Join-Path $dist 'assets/icons/LICENSE') -Force

@@ -1,0 +1,5 @@
+Package: fax
+Version: 0.2.7
+License: MIT
+Authors: Sebastian K <s3bk@protonmail.com>
+Source: https://github.com/pdf-rs/fax

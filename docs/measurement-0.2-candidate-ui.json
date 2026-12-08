@@ -1,0 +1,11 @@
+{
+  "version": "0.2.0",
+  "mode": "UI home idle, overlay disabled, diagnostics closed",
+  "seconds": 30.0280502,
+  "cpu_seconds": 0.25,
+  "cpu_percent_one_core": 0.8325548889617882,
+  "working_set_mib": 97.234375,
+  "private_mib": 107.546875,
+  "handles": 451,
+  "timestamp_utc": "2026-12-08T08:35:20.9100067Z"
+}

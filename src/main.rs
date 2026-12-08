@@ -1,6 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod clipboard;
+mod diagnostics;
 mod i18n;
 mod icons;
+mod library;
 mod model;
 mod native;
 mod pixel;
@@ -32,7 +35,7 @@ fn main() -> eframe::Result {
         viewport: eframe::egui::ViewportBuilder::default()
             .with_title("SwiftCrosshair")
             .with_inner_size([1160., 780.])
-            .with_min_inner_size([920., 650.])
+            .with_min_inner_size([760., 460.])
             .with_drag_and_drop(true)
             .with_icon(eframe::egui::IconData {
                 width: icon.width(),

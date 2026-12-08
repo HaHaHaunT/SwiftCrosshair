@@ -1,6 +1,6 @@
 //! Win32 owns a blocking message loop. No frame timer and no process polling.
 use crate::{
-    model::{Config, MonitorMode},
+    model::{CenterMode, Config, MonitorMode},
     render::{self, Frame},
 };
 use eframe::egui;
@@ -52,16 +52,55 @@ pub enum Event {
     Open,
     Next,
     Previous,
+    Compact,
+    Settings,
+    Monitor(MonitorMode),
+    AdjustScale(f32),
+    AdjustOpacity(f32),
     Select(u64),
     Quit,
     Error(String),
-    HotkeysRejected([String; 4], String),
+    HotkeysRejected(Vec<String>, String),
+}
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum OverlayStatus {
+    Active,
+    #[default]
+    UserHidden,
+    Waiting,
+    AppNotAllowed,
+    MonitorMissing,
+    AppHidden,
+}
+impl OverlayStatus {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Active => "Активен",
+            Self::UserHidden => "Скрыт пользователем",
+            Self::Waiting => "Ожидание запуска приложения",
+            Self::AppNotAllowed => "Активное приложение не входит в разрешённый список",
+            Self::MonitorMissing => "Выбранный монитор недоступен — используется основной",
+            Self::AppHidden => "Скрыт правилом приложения",
+        }
+    }
+}
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Snapshot {
+    pub status: OverlayStatus,
+    pub foreground: String,
+    pub monitor: String,
+    pub width: i32,
+    pub height: i32,
+    pub dpi: u32,
+    pub hotkeys_ok: bool,
 }
 struct Shared {
     config: Config,
     events: VecDeque<Event>,
     monitors: Vec<Monitor>,
     ctx: egui::Context,
+    snapshot: Snapshot,
+    uploads: u64,
 }
 pub struct Native {
     hwnd: usize,
@@ -75,6 +114,11 @@ impl Native {
             events: VecDeque::new(),
             monitors: vec![],
             ctx,
+            snapshot: Snapshot {
+                dpi: 96,
+                ..Default::default()
+            },
+            uploads: 0,
         }));
         let s = shared.clone();
         let (tx, rx) = mpsc::channel();
@@ -95,8 +139,19 @@ impl Native {
     pub fn events(&self) -> Vec<Event> {
         self.shared.lock().unwrap().events.drain(..).collect()
     }
+    pub fn retry_hotkeys(&self) {
+        unsafe {
+            PostMessageW(self.hwnd as HWND, UPDATE, 1, 0);
+        }
+    }
     pub fn monitors(&self) -> Vec<Monitor> {
         self.shared.lock().unwrap().monitors.clone()
+    }
+    pub fn snapshot(&self) -> Snapshot {
+        self.shared.lock().unwrap().snapshot.clone()
+    }
+    pub fn uploads(&self) -> u64 {
+        self.shared.lock().unwrap().uploads
     }
 }
 impl Drop for Native {
@@ -149,13 +204,18 @@ struct Runtime {
     windows: Vec<HWND>,
     frame: Option<Frame>,
     last_profile: Option<crate::model::Profile>,
-    hotkeys: [String; 4],
-    attempted_hotkeys: [String; 4],
+    hotkeys: Vec<String>,
+    attempted_hotkeys: Vec<String>,
     icon: HICON,
     taskbar: u32,
     hook: HWINEVENTHOOK,
     location_hook: HWINEVENTHOOK,
+    lifecycle_hook: HWINEVENTHOOK,
+    running_dirty: bool,
     placements: Vec<(i32, i32)>,
+    last_foreground: String,
+    running: Vec<String>,
+    hotkeys_ok: bool,
 }
 impl Runtime {
     fn event(&self, event: Event) {
@@ -167,7 +227,7 @@ impl Runtime {
         unsafe {
             let c = self.shared.lock().unwrap().config.clone();
             if c.hotkeys != self.attempted_hotkeys {
-                self.attempted_hotkeys = c.hotkeys.clone();
+                self.attempted_hotkeys = c.hotkeys.to_vec();
                 self.register_hotkeys(&c.hotkeys);
             }
             let monitors = enumerate_monitors();
@@ -179,22 +239,92 @@ impl Runtime {
                 }
             }
             let path = foreground_path();
+            if self.last_foreground != path || self.running_dirty {
+                self.running = running_apps();
+                self.last_foreground = path.clone();
+                self.running_dirty = false;
+            }
+            let rule = c.apps.iter().find(|r| r.path.eq_ignore_ascii_case(&path));
+            let mode = rule.and_then(|r| r.monitor.as_ref()).unwrap_or(&c.monitor);
+            let targets = select_monitors(&monitors, mode, foreground_monitor());
+            let missing = targets.is_empty()
+                || matches!(mode,MonitorMode::Device(d)if !monitors.iter().any(|m|&m.device==d));
             let effective = c.effective(&path);
-            let Some(profile) = effective else {
+            let status = if !c.enabled {
+                OverlayStatus::UserHidden
+            } else if rule.is_some_and(|r| !r.show) {
+                OverlayStatus::AppHidden
+            } else if effective.is_none() {
+                if c.app_mode == crate::model::AppMode::Include
+                    && !c
+                        .apps
+                        .iter()
+                        .any(|r| self.running.iter().any(|p| p.eq_ignore_ascii_case(&r.path)))
+                {
+                    OverlayStatus::Waiting
+                } else {
+                    OverlayStatus::AppNotAllowed
+                }
+            } else if missing {
+                OverlayStatus::MonitorMissing
+            } else {
+                OverlayStatus::Active
+            };
+            let m = targets.first();
+            let snapshot = Snapshot {
+                status,
+                foreground: std::path::Path::new(&path)
+                    .file_name()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+                    .to_string(),
+                monitor: m.map(|m| m.device.clone()).unwrap_or_default(),
+                width: m.map(|m| m.width).unwrap_or(0),
+                height: m.map(|m| m.height).unwrap_or(0),
+                dpi: m.map(|m| m.dpi).unwrap_or(96),
+                hotkeys_ok: self.hotkeys_ok,
+            };
+            {
+                let mut s = self.shared.lock().unwrap();
+                if s.snapshot != snapshot {
+                    s.snapshot = snapshot;
+                    s.ctx.request_repaint();
+                }
+            }
+            if missing {
+                for w in &self.windows {
+                    ShowWindow(*w, SW_HIDE);
+                }
+                return;
+            }
+            let Some(original) = effective else {
                 for w in &self.windows {
                     ShowWindow(*w, SW_HIDE);
                 }
                 return;
             };
-            let changed = self.last_profile.as_ref() != Some(profile);
+            let mut profile = original.clone();
+            if let Some(r) = rule {
+                profile.offset[0] += r.offset[0];
+                profile.offset[1] += r.offset[1];
+            }
+            let profile = &profile;
+            let changed = self
+                .last_profile
+                .as_ref()
+                .is_none_or(|old| !render::visual_eq(old, profile));
             if changed {
                 self.frame = Some(render::render(profile));
-                self.last_profile = Some(profile.clone());
             }
+            self.last_profile = Some(profile.clone());
             let Some(frame) = &self.frame else {
                 return;
             };
-            let targets = select_monitors(&monitors, &c.monitor, foreground_monitor());
+            let targets: Vec<_> = if c.center == CenterMode::Screen {
+                targets
+            } else {
+                targets.into_iter().take(1).collect()
+            };
             while self.windows.len() < targets.len() {
                 let w = CreateWindowExW(
                     WS_EX_LAYERED
@@ -225,11 +355,14 @@ impl Runtime {
             }
             for (i, w) in self.windows.iter().enumerate() {
                 if let Some(m) = targets.get(i) {
-                    let (cx, cy) = m.center();
-                    if (changed || self.placements.get(i) != Some(&(cx, cy)))
-                        && let Err(e) = paint_layer(*w, frame, cx + frame.dx, cy + frame.dy)
-                    {
-                        self.event(Event::Error(e));
+                    let (cx, cy) =
+                        center_for(c.center, m.center(), client_center(), c.manual_position);
+                    if changed || self.placements.get(i) != Some(&(cx, cy)) {
+                        if let Err(e) = paint_layer(*w, frame, cx + frame.dx, cy + frame.dy) {
+                            self.event(Event::Error(e));
+                        } else {
+                            self.shared.lock().unwrap().uploads += 1;
+                        }
                     }
                     SetWindowPos(
                         *w,
@@ -244,28 +377,31 @@ impl Runtime {
                     ShowWindow(*w, SW_HIDE);
                 }
             }
-            self.placements = targets.iter().map(|m| m.center()).collect();
+            self.placements = targets
+                .iter()
+                .map(|m| center_for(c.center, m.center(), client_center(), c.manual_position))
+                .collect();
         }
     }
-    unsafe fn register_hotkeys(&mut self, keys: &[String; 4]) {
+    unsafe fn register_hotkeys(&mut self, keys: &[String]) {
         unsafe {
             let parsed: Result<Vec<_>, _> = keys.iter().map(|k| parse_hotkey(k)).collect();
             let parsed = match parsed {
                 Ok(p) => p,
                 Err(e) => {
-                    self.event(Event::HotkeysRejected(self.hotkeys.clone(), e));
+                    self.event(Event::HotkeysRejected(self.hotkeys.to_vec(), e));
                     return;
                 }
             };
             let mut unique = std::collections::HashSet::new();
             if parsed.iter().any(|k| !unique.insert(*k)) {
                 self.event(Event::HotkeysRejected(
-                    self.hotkeys.clone(),
+                    self.hotkeys.to_vec(),
                     "Сочетания не должны совпадать".into(),
                 ));
                 return;
             }
-            for i in 0..4 {
+            for i in 0..crate::model::HOTKEY_COUNT as i32 {
                 UnregisterHotKey(self.hwnd, i);
             }
             let mut error = None;
@@ -275,11 +411,18 @@ impl Runtime {
                         "Горячая клавиша {} занята другой программой",
                         keys[i]
                     ));
-                    break;
                 }
             }
             if let Some(e) = error {
-                for i in 0..4 {
+                self.hotkeys_ok = false;
+                // At startup a conflicting newly added shortcut must not disable
+                // the existing shortcuts that Windows registered successfully.
+                if self.hotkeys.iter().all(String::is_empty) {
+                    self.hotkeys = keys.to_vec();
+                    self.event(Event::Error(e));
+                    return;
+                }
+                for i in 0..crate::model::HOTKEY_COUNT as i32 {
                     UnregisterHotKey(self.hwnd, i);
                 }
                 for (i, key) in self.hotkeys.iter().enumerate() {
@@ -287,9 +430,10 @@ impl Runtime {
                         RegisterHotKey(self.hwnd, i as i32, mods | MOD_NOREPEAT, vk);
                     }
                 }
-                self.event(Event::HotkeysRejected(self.hotkeys.clone(), e));
+                self.event(Event::HotkeysRejected(self.hotkeys.to_vec(), e));
             } else {
-                self.hotkeys = keys.clone();
+                self.hotkeys = keys.to_vec();
+                self.hotkeys_ok = true;
             }
         }
     }
@@ -323,8 +467,20 @@ impl Runtime {
                 .as_ptr(),
             );
             AppendMenuW(menu, MF_STRING, 2, wide("Открыть редактор").as_ptr());
+            AppendMenuW(menu, MF_STRING, 4, wide("Компактный режим").as_ptr());
+            AppendMenuW(menu, MF_STRING, 5, wide("Настройки").as_ptr());
+            let snapshot = self.shared.lock().unwrap().snapshot.clone();
+            AppendMenuW(
+                menu,
+                MF_STRING | MF_GRAYED,
+                0,
+                wide(snapshot.status.label()).as_ptr(),
+            );
             AppendMenuW(menu, MF_SEPARATOR, 0, std::ptr::null());
             for (i, p) in c.profiles.iter().enumerate() {
+                if !p.favorite {
+                    continue;
+                }
                 AppendMenuW(
                     menu,
                     MF_STRING | if p.id == c.active { MF_CHECKED } else { 0 },
@@ -332,6 +488,15 @@ impl Runtime {
                     wide(&p.name).as_ptr(),
                 );
             }
+            let monitors = self.shared.lock().unwrap().monitors.clone();
+            let sub = CreatePopupMenu();
+            AppendMenuW(sub, MF_STRING, 11000, wide("Основной").as_ptr());
+            AppendMenuW(sub, MF_STRING, 11001, wide("Активного окна").as_ptr());
+            AppendMenuW(sub, MF_STRING, 11002, wide("Все мониторы").as_ptr());
+            for (i, m) in monitors.iter().enumerate() {
+                AppendMenuW(sub, MF_STRING, 10000 + i, wide(&m.device).as_ptr());
+            }
+            AppendMenuW(menu, MF_POPUP, sub as usize, wide("Монитор").as_ptr());
             AppendMenuW(menu, MF_SEPARATOR, 0, std::ptr::null());
             AppendMenuW(
                 menu,
@@ -357,6 +522,16 @@ impl Runtime {
                 1 => self.event(Event::Toggle),
                 2 => self.event(Event::Open),
                 3 => self.event(Event::Quit),
+                4 => self.event(Event::Compact),
+                5 => self.event(Event::Settings),
+                11000 => self.event(Event::Monitor(MonitorMode::Primary)),
+                11001 => self.event(Event::Monitor(MonitorMode::Foreground)),
+                11002 => self.event(Event::Monitor(MonitorMode::All)),
+                v if (10000..11000).contains(&v) => {
+                    if let Some(m) = monitors.get((v - 10000) as usize) {
+                        self.event(Event::Monitor(MonitorMode::Device(m.device.clone())));
+                    }
+                }
                 v if v >= 100 => {
                     if let Some(p) = c.profiles.get((v - 100) as usize) {
                         self.event(Event::Select(p.id));
@@ -393,6 +568,9 @@ unsafe extern "system" fn host_proc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) 
                     if msg == WM_POWERBROADCAST {
                         r.last_profile = None;
                     }
+                    if msg == UPDATE && w == 1 {
+                        r.attempted_hotkeys.clear();
+                    }
                     r.refresh();
                 }
             });
@@ -406,6 +584,11 @@ unsafe extern "system" fn host_proc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) 
                         1 => r.event(Event::Open),
                         2 => r.event(Event::Next),
                         3 => r.event(Event::Previous),
+                        4 => r.event(Event::AdjustScale(0.1)),
+                        5 => r.event(Event::AdjustScale(-0.1)),
+                        6 => r.event(Event::AdjustOpacity(0.05)),
+                        7 => r.event(Event::AdjustOpacity(-0.05)),
+                        8 => r.event(Event::Compact),
                         _ => {}
                     }
                 }
@@ -440,19 +623,30 @@ unsafe extern "system" fn foreground_event(
     event: u32,
     hwnd: HWND,
     object: i32,
-    _: i32,
+    child: i32,
     _: u32,
     _: u32,
 ) {
+    let lifecycle = (EVENT_OBJECT_DESTROY..=EVENT_OBJECT_HIDE).contains(&event);
+    if lifecycle
+        && (object != OBJID_WINDOW
+            || child != 0
+            || unsafe { GetWindowLongW(hwnd, GWL_STYLE) } as u32 & WS_CHILD != 0)
+    {
+        return;
+    }
     if event == EVENT_OBJECT_LOCATIONCHANGE
         && (object != OBJID_WINDOW || hwnd != unsafe { GetForegroundWindow() })
     {
         return;
     }
     RUNTIME.with(|r| {
-        if let Ok(r) = r.try_borrow()
-            && let Some(r) = r.as_ref()
+        if let Ok(mut r) = r.try_borrow_mut()
+            && let Some(r) = r.as_mut()
         {
+            if lifecycle {
+                r.running_dirty = true;
+            }
             unsafe {
                 PostMessageW(r.hwnd, UPDATE, 0, 0);
             }
@@ -526,19 +720,33 @@ unsafe fn run(shared: Arc<Mutex<Shared>>, ready: mpsc::Sender<Result<usize, Stri
             0,
             WINEVENT_OUTOFCONTEXT,
         );
+        let lifecycle_hook = SetWinEventHook(
+            EVENT_OBJECT_DESTROY,
+            EVENT_OBJECT_HIDE,
+            std::ptr::null_mut(),
+            Some(foreground_event),
+            0,
+            0,
+            WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS,
+        );
         let mut runtime = Runtime {
             hwnd,
             shared,
             windows: vec![],
             frame: None,
             last_profile: None,
-            hotkeys: std::array::from_fn(|_| String::new()),
-            attempted_hotkeys: std::array::from_fn(|_| String::new()),
+            hotkeys: vec![String::new(); crate::model::HOTKEY_COUNT],
+            attempted_hotkeys: vec![String::new(); crate::model::HOTKEY_COUNT],
             icon,
             taskbar: RegisterWindowMessageW(wide("TaskbarCreated").as_ptr()),
             hook,
             location_hook,
+            lifecycle_hook,
+            running_dirty: true,
             placements: Vec::new(),
+            last_foreground: String::new(),
+            running: vec![],
+            hotkeys_ok: false,
         };
         runtime.tray(NIM_ADD);
         runtime.refresh();
@@ -554,7 +762,8 @@ unsafe fn run(shared: Arc<Mutex<Shared>>, ready: mpsc::Sender<Result<usize, Stri
                 r.tray(NIM_DELETE);
                 UnhookWinEvent(r.hook);
                 UnhookWinEvent(r.location_hook);
-                for i in 0..4 {
+                UnhookWinEvent(r.lifecycle_hook);
+                for i in 0..crate::model::HOTKEY_COUNT as i32 {
                     UnregisterHotKey(r.hwnd, i);
                 }
                 for w in r.windows {
@@ -727,6 +936,119 @@ pub fn foreground_path() -> String {
         process_path(pid).unwrap_or_default()
     }
 }
+pub fn center_for(
+    mode: CenterMode,
+    screen: (i32, i32),
+    client: Option<(i32, i32)>,
+    manual: [i32; 2],
+) -> (i32, i32) {
+    match mode {
+        CenterMode::Screen => screen,
+        CenterMode::Client => client.unwrap_or(screen),
+        CenterMode::Manual => (manual[0], manual[1]),
+    }
+}
+fn client_center() -> Option<(i32, i32)> {
+    unsafe {
+        let h = GetForegroundWindow();
+        if h.is_null() || IsIconic(h) != 0 {
+            return None;
+        }
+        let mut rect: RECT = std::mem::zeroed();
+        if GetClientRect(h, &mut rect) == 0 {
+            return None;
+        }
+        let mut pt = POINT {
+            x: (rect.right - rect.left) / 2,
+            y: (rect.bottom - rect.top) / 2,
+        };
+        if ClientToScreen(h, &mut pt) == 0 {
+            return None;
+        }
+        Some((pt.x, pt.y))
+    }
+}
+pub fn application_icon(path: &str) -> Option<crate::model::Raster> {
+    unsafe {
+        let mut info: SHFILEINFOW = std::mem::zeroed();
+        if SHGetFileInfoW(
+            wide(path).as_ptr(),
+            0,
+            &mut info,
+            std::mem::size_of::<SHFILEINFOW>() as u32,
+            SHGFI_ICON | SHGFI_SMALLICON,
+        ) == 0
+        {
+            return None;
+        }
+        let icon = info.hIcon;
+        let mut ii: ICONINFO = std::mem::zeroed();
+        if GetIconInfo(icon, &mut ii) == 0 {
+            DestroyIcon(icon);
+            return None;
+        }
+        let dc = GetDC(std::ptr::null_mut());
+        let mut bitmap: BITMAP = std::mem::zeroed();
+        GetObjectW(
+            ii.hbmColor,
+            std::mem::size_of::<BITMAP>() as i32,
+            &mut bitmap as *mut _ as *mut _,
+        );
+        let w = bitmap.bmWidth;
+        let h = bitmap.bmHeight;
+        let mut out = None;
+        if w > 0 && h > 0 && w <= 256 && h <= 256 {
+            let mut rgba = vec![0u8; (w * h * 4) as usize];
+            let mut bi: BITMAPINFO = std::mem::zeroed();
+            bi.bmiHeader = BITMAPINFOHEADER {
+                biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
+                biWidth: w,
+                biHeight: -h,
+                biPlanes: 1,
+                biBitCount: 32,
+                biCompression: BI_RGB,
+                ..std::mem::zeroed()
+            };
+            if GetDIBits(
+                dc,
+                ii.hbmColor,
+                0,
+                h as u32,
+                rgba.as_mut_ptr() as *mut _,
+                &mut bi,
+                DIB_RGB_COLORS,
+            ) != 0
+            {
+                let opaque = rgba.as_chunks::<4>().0.iter().all(|p| p[3] == 0);
+                for p in rgba.as_chunks_mut::<4>().0 {
+                    p.swap(0, 2);
+                    if opaque {
+                        p[3] = 255;
+                    } else if p[3] > 0 {
+                        let a = p[3] as u32;
+                        for c in &mut p[..3] {
+                            *c = (*c as u32 * 255 / a).min(255) as u8;
+                        }
+                    }
+                }
+                out = Some(crate::model::Raster {
+                    width: w as u32,
+                    height: h as u32,
+                    rgba,
+                });
+            }
+        }
+        ReleaseDC(std::ptr::null_mut(), dc);
+        if !ii.hbmColor.is_null() {
+            DeleteObject(ii.hbmColor);
+        }
+        if !ii.hbmMask.is_null() {
+            DeleteObject(ii.hbmMask);
+        }
+        DestroyIcon(icon);
+        out
+    }
+}
 pub fn running_apps() -> Vec<String> {
     unsafe extern "system" fn callback(h: HWND, data: LPARAM) -> BOOL {
         unsafe {
@@ -771,6 +1093,8 @@ pub fn parse_hotkey(s: &str) -> Result<(u32, u32), String> {
                     "INSERT" => VK_INSERT as u32,
                     "HOME" => VK_HOME as u32,
                     "END" => VK_END as u32,
+                    "PAGEUP" => VK_PRIOR as u32,
+                    "PAGEDOWN" => VK_NEXT as u32,
                     _ if t.len() == 1 && t.as_bytes()[0].is_ascii_alphanumeric() => {
                         t.as_bytes()[0] as u32
                     }
@@ -881,8 +1205,37 @@ mod tests {
             enabled: true,
             ..Config::default()
         };
+        // Simulate a conflict in a new v2 shortcut before registering the old
+        // four shortcuts. Their registration must survive that conflict.
+        unsafe {
+            assert_ne!(
+                RegisterHotKey(
+                    std::ptr::null_mut(),
+                    31415,
+                    MOD_CONTROL | MOD_ALT,
+                    VK_NEXT as u32
+                ),
+                0
+            );
+        }
         let n = Native::start(egui::Context::default(), c.clone()).unwrap();
         unsafe {
+            assert!(!n.snapshot().hotkeys_ok);
+            assert_eq!(
+                RegisterHotKey(
+                    std::ptr::null_mut(),
+                    31416,
+                    MOD_CONTROL | MOD_ALT,
+                    b'X' as u32
+                ),
+                0
+            );
+            UnregisterHotKey(std::ptr::null_mut(), 31415);
+            SendMessageW(n.hwnd as HWND, UPDATE, 1, 0);
+            assert!(
+                n.snapshot().hotkeys_ok,
+                "registration must recover after the conflict is released"
+            );
             let w = FindWindowW(wide("SwiftCrosshairOverlay").as_ptr(), std::ptr::null());
             assert!(!w.is_null());
             let style = GetWindowLongW(w, GWL_EXSTYLE) as u32;
@@ -916,6 +1269,48 @@ mod tests {
             GetWindowRect(w, &mut r);
             assert_eq!((r.left, r.top), (cx + f.dx - 21, cy + f.dy + 13));
             assert_eq!(SendMessageW(w, WM_NCHITTEST, 0, 0), HTTRANSPARENT as isize);
+            let exe = std::env::current_exe().unwrap();
+            let _ = application_icon(&exe.to_string_lossy());
+            let before = crate::diagnostics::sample(None);
+            let uploads = n.uploads();
+            for i in 0..64 {
+                c.active_mut().name = format!("Metadata {i}");
+                c.active_mut().favorite = i % 2 == 0;
+                n.update(&c);
+                SendMessageW(n.hwnd as HWND, UPDATE, 0, 0);
+            }
+            assert_eq!(
+                n.uploads(),
+                uploads,
+                "metadata must not repaint the overlay"
+            );
+            for i in 0..128 {
+                c.active_mut().offset = [i - 64, 13];
+                n.update(&c);
+                SendMessageW(n.hwnd as HWND, UPDATE, 0, 0);
+                let _ = application_icon(&exe.to_string_lossy());
+            }
+            let after = crate::diagnostics::sample(Some(&before));
+            assert!(
+                after.gdi <= before.gdi + 2,
+                "GDI leak: {} -> {}",
+                before.gdi,
+                after.gdi
+            );
+            assert!(
+                after.handles <= before.handles + 8,
+                "handle leak: {} -> {}",
+                before.handles,
+                after.handles
+            );
+            println!(
+                "Resource stress: GDI {} -> {}, handles {} -> {}, bitmap uploads {}",
+                before.gdi,
+                after.gdi,
+                before.handles,
+                after.handles,
+                n.uploads() - uploads
+            );
             c.enabled = false;
             n.update(&c);
             SendMessageW(n.hwnd as HWND, UPDATE, 0, 0);
@@ -936,6 +1331,18 @@ mod tests {
     }
     #[test]
     fn negative_coordinates_and_fallback() {
+        assert_eq!(
+            center_for(CenterMode::Client, (-960, 540), Some((-340, 170)), [1, 2]),
+            (-340, 170)
+        );
+        assert_eq!(
+            center_for(CenterMode::Client, (-960, 540), None, [1, 2]),
+            (-960, 540)
+        );
+        assert_eq!(
+            center_for(CenterMode::Manual, (960, 540), None, [-800, 77]),
+            (-800, 77)
+        );
         let all = vec![Monitor {
             device: "left".into(),
             name: "".into(),

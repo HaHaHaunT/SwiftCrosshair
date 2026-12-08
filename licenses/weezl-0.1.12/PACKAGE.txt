@@ -1,0 +1,5 @@
+Package: weezl
+Version: 0.1.12
+License: MIT OR Apache-2.0
+Authors: The image-rs Developers
+Source: https://github.com/image-rs/weezl

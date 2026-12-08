@@ -1,0 +1,5 @@
+Package: quick-error
+Version: 2.0.1
+License: MIT/Apache-2.0
+Authors: Paul Colomiets <paul@colomiets.name>, Colin Kiegel <kiegel@gmx.de>
+Source: http://github.com/tailhook/quick-error

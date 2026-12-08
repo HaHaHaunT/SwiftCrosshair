@@ -1,0 +1,5 @@
+Package: block-buffer
+Version: 0.12.2
+License: MIT OR Apache-2.0
+Authors: RustCrypto Developers
+Source: https://github.com/RustCrypto/utils
