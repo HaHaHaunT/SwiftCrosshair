@@ -107,6 +107,7 @@ The supplied SwiftCrosshair brand belongs to its respective owner. It is not a L
 - roxmltree 0.21.2 — MIT OR Apache-2.0. Source: https://github.com/RazrFalcon/roxmltree. Notices: licenses/roxmltree-0.21.2/
 - scopeguard 1.2.0 — MIT OR Apache-2.0. Source: https://github.com/bluss/scopeguard. Notices: licenses/scopeguard-1.2.0/
 - self_cell 1.3.0 — Apache-2.0 OR GPL-2.0-only. Source: https://github.com/Voultapher/self_cell. Notices: licenses/self_cell-1.3.0/
+- semver 1.0.28 — MIT OR Apache-2.0. Source: https://github.com/dtolnay/semver. Notices: licenses/semver-1.0.28/
 - serde 1.0.229 — MIT OR Apache-2.0. Source: https://github.com/serde-rs/serde. Notices: licenses/serde-1.0.229/
 - serde_core 1.0.229 — MIT OR Apache-2.0. Source: https://github.com/serde-rs/serde. Notices: licenses/serde_core-1.0.229/
 - serde_derive 1.0.229 — MIT OR Apache-2.0. Source: https://github.com/serde-rs/serde. Notices: licenses/serde_derive-1.0.229/

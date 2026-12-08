@@ -1,8 +1,10 @@
+param([string]$Target)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Push-Location $root
 try {
-    $metadata = cargo metadata --format-version 1 --locked --filter-platform x86_64-pc-windows-gnu | ConvertFrom-Json
+    if(!$Target) { $Target = ((rustc -vV | Select-String '^host:').ToString() -replace '^host:\s*','') }
+    $metadata = cargo metadata --format-version 1 --locked --filter-platform $Target | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0) { throw 'cargo metadata failed' }
     $nodes = @{}; foreach($n in $metadata.resolve.nodes) { $nodes[$n.id] = $n }
     $seen = [System.Collections.Generic.HashSet[string]]::new()
@@ -28,6 +30,13 @@ try {
         @("Package: $($p.name)","Version: $($p.version)","License: $($p.license)","Authors: $($p.authors -join ', ')","Source: $($p.repository)") | Set-Content (Join-Path $dest 'PACKAGE.txt') -Encoding utf8
     }
     $lines | Set-Content (Join-Path $root 'THIRD_PARTY_NOTICES.md') -Encoding utf8
+    $full = [System.Collections.Generic.List[string]]::new()
+    foreach($notice in (Get-ChildItem (Join-Path $root 'licenses') -File -Recurse | Where-Object Name -Match '^(LICENSE|LICENCE|COPYING|NOTICE)|^Lucide-Feather' | Sort-Object FullName)) {
+        $relative = $notice.FullName.Substring($root.Length + 1).Replace('\','/')
+        $full.Add("`n===== $relative =====`n")
+        $full.Add(([IO.File]::ReadAllText($notice.FullName) -replace '(?m)[ \t]+(?=\r?$)',''))
+    }
+    [IO.File]::WriteAllText((Join-Path $root 'THIRD_PARTY_LICENSES.txt'), ($full -join "`n"), [Text.UTF8Encoding]::new($false))
     if($missing) { throw "Missing license notices: $($missing -join '; ')" }
     Write-Output "Collected notices for $($seen.Count - 1) packages."
 } finally { Pop-Location }

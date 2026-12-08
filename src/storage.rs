@@ -10,10 +10,21 @@ pub struct Store {
 }
 impl Store {
     pub fn new() -> Result<Self, String> {
-        let root = directories::BaseDirs::new()
-            .ok_or("AppData недоступна")?
-            .data_local_dir()
-            .join("SwiftCrosshair");
+        Self::for_executable(
+            &std::env::current_exe().map_err(|e| e.to_string())?,
+            std::env::args().any(|a| a == "--portable"),
+        )
+    }
+    fn for_executable(exe: &Path, portable: bool) -> Result<Self, String> {
+        let parent = exe.parent().ok_or("Каталог приложения недоступен")?;
+        let root = if portable || parent.join("portable.flag").is_file() {
+            parent.join("data")
+        } else {
+            directories::BaseDirs::new()
+                .ok_or("AppData недоступна")?
+                .data_local_dir()
+                .join("SwiftCrosshair")
+        };
         fs::create_dir_all(root.join("images")).map_err(|e| e.to_string())?;
         Ok(Self { root })
     }
@@ -339,6 +350,27 @@ pub fn import_collection(path: &Path) -> Result<Vec<Profile>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn portable_data_is_explicit_and_survives_reload() {
+        let root = std::env::temp_dir().join(format!("swift-portable-{}", std::process::id()));
+        fs::create_dir_all(&root).unwrap();
+        let exe = root.join("SwiftCrosshair.exe");
+        assert_ne!(
+            Store::for_executable(&exe, false).unwrap().root,
+            root.join("data")
+        );
+        let store = Store::for_executable(&exe, true).unwrap();
+        assert_eq!(store.root, root.join("data"));
+        let c = Config {
+            light: true,
+            ..Config::default()
+        };
+        store.save(&c).unwrap();
+        fs::write(root.join("portable.flag"), b"").unwrap();
+        let reloaded = Store::for_executable(&exe, false).unwrap();
+        assert_eq!(reloaded.load().0, c);
+        fs::remove_dir_all(root).unwrap();
+    }
     #[test]
     fn ui_preferences_preserve_v2_profiles_and_settings() {
         let c = Config {

@@ -14,6 +14,7 @@ use std::{
 mod premium;
 pub mod review;
 mod stage2;
+mod updater;
 use crate::design;
 use stage2::Stage2;
 
@@ -73,6 +74,7 @@ pub struct App {
     delete_id: Option<u64>,
     hex: String,
     review: Option<review::Review>,
+    updater: crate::updates::Checker,
 }
 impl App {
     pub fn new(
@@ -147,11 +149,16 @@ impl App {
             delete_id: None,
             hex: String::new(),
             review: None,
+            updater: crate::updates::Checker::default(),
         };
         if let Some(r) = &mut review {
             r.configure(&mut app, &cc.egui_ctx);
         }
         app.review = review;
+        if app.review.is_none() && app.config.updates.check_on_start {
+            app.updater
+                .start(&cc.egui_ctx, app.config.updates.include_prerelease, false);
+        }
         app
     }
     fn error<T>(&mut self, result: Result<T, String>) -> Option<T> {
@@ -869,7 +876,21 @@ impl App {
         };
         ui.add(egui::Image::new(logo).fit_to_exact_size(Vec2::splat(96.)));
         ui.heading(concat!("SwiftCrosshair ", env!("CARGO_PKG_VERSION")));
-        ui.label("Локальная утилита для Windows 11 x64. Rust · egui · Win32.");
+        ui.label("Windows 10 / 11 x64 · Rust · egui · Win32");
+        ui.label("Автор: HaunT · Лицензия MIT");
+        ui.horizontal_wrapped(|ui| {
+            ui.hyperlink_to("GitHub", crate::updates::REPOSITORY);
+            ui.hyperlink_to(
+                "История изменений",
+                format!("{}/blob/main/CHANGELOG.md", crate::updates::REPOSITORY),
+            );
+            ui.hyperlink_to(
+                "Сообщить об ошибке",
+                format!("{}/issues/new/choose", crate::updates::REPOSITORY),
+            );
+        });
+        ui.add_space(12.);
+        self.update_preferences(ui);
         ui.label("Lucide Icons 0.468.0 — ISC. Оригинальные SVG встроены в EXE.");
         ui.hyperlink_to(
             "Официальный репозиторий Lucide",
@@ -879,6 +900,25 @@ impl App {
         ui.label("Оверлей предназначен для оконного и безрамочного режима. Эксклюзивный полный экран стандартный оконный оверлей может перекрывать.");
         ui.add_space(16.);
         egui::CollapsingHeader::new("Лицензии сторонних компонентов").show(ui, |ui| {
+            if self
+                .icons
+                .button(
+                    ui,
+                    "download",
+                    "Сохранить полные лицензии",
+                    16.,
+                    false,
+                    false,
+                )
+                .clicked()
+                && let Some(path) = rfd::FileDialog::new()
+                    .set_file_name("THIRD_PARTY_LICENSES.txt")
+                    .save_file()
+            {
+                let result = std::fs::write(path, include_bytes!("../THIRD_PARTY_LICENSES.txt"))
+                    .map_err(|e| e.to_string());
+                self.error(result);
+            }
             egui::ScrollArea::vertical()
                 .max_height(280.)
                 .show(ui, |ui| {
@@ -1351,6 +1391,7 @@ impl App {
 }
 impl eframe::App for App {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.updater.poll();
         if self.first {
             self.first = false;
             if self.config.start_tray {
@@ -1433,6 +1474,7 @@ impl eframe::App for App {
         self.shell(root);
         self.notification_overlay(ctx);
         self.message_overlay(ctx);
+        self.update_window(ctx);
         if let Some(id) = self.delete_id {
             egui::Window::new("Удалить профиль?")
                 .collapsible(false)

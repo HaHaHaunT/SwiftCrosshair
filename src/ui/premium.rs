@@ -989,6 +989,8 @@ impl App {
         );
     }
     fn premium_settings(&mut self, ui: &mut egui::Ui) {
+        card(ui).show(ui, |ui| self.update_preferences(ui));
+        ui.add_space(16.);
         card(ui).show(ui, |ui| self.appearance_controls(ui));
         ui.add_space(16.);
         card(ui).show(ui, |ui| {

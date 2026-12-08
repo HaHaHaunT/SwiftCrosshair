@@ -1,0 +1,5 @@
+Package: semver
+Version: 1.0.28
+License: MIT OR Apache-2.0
+Authors: David Tolnay <dtolnay@gmail.com>
+Source: https://github.com/dtolnay/semver

@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a reproducible problem
+body:
+  - type: input
+    id: version
+    attributes:
+      label: SwiftCrosshair version and distribution
+      placeholder: 0.3.1, installer / portable ZIP / standalone EXE
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version, monitors and DPI
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected result and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Screenshots or diagnostic report
+      description: Remove personal paths, profile images and account information. Never post secrets.

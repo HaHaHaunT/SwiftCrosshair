@@ -11,9 +11,21 @@ mod pixel;
 mod render;
 mod storage;
 mod ui;
+mod updates;
 mod window_mode;
 
 fn main() -> eframe::Result {
+    if let Some(path) = std::env::args().find_map(|s| {
+        s.strip_prefix("--self-check=")
+            .map(std::path::PathBuf::from)
+    }) {
+        let config = model::Config::default();
+        let rendered = render::render(config.active());
+        let report = serde_json::json!({"version":env!("CARGO_PKG_VERSION"),"presets":config.profiles.len(),"rendered":!rendered.rgba.is_empty(),"logo_ok":image::load_from_memory(include_bytes!("../assets/logo.png")).is_ok()});
+        std::fs::write(path, serde_json::to_vec_pretty(&report).unwrap())
+            .expect("write self-check report");
+        return Ok(());
+    }
     if std::env::args().any(|a| a == "--notify-ready") {
         native::notify_ready(&std::env::current_exe().unwrap_or_default());
         return Ok(());

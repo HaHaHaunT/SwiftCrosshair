@@ -1,146 +1,94 @@
-# SwiftCrosshair 0.3.0
+<p align="center"><img src="assets/logo.png" width="110" alt="SwiftCrosshair logo"></p>
+<h1 align="center">SwiftCrosshair</h1>
+<p align="center">A native crosshair editor and overlay for Windows. Rust · egui · Win32.</p>
+<p align="center"><a href="https://github.com/HaHaHaunT/SwiftCrosshair/releases/latest"><strong>DOWNLOAD THE LATEST RELEASE</strong></a> · <a href="README.ru.md">Русский</a></p>
+<p align="center">
+<a href="https://github.com/HaHaHaunT/SwiftCrosshair/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/HaHaHaunT/SwiftCrosshair"></a>
+<a href="https://github.com/HaHaHaunT/SwiftCrosshair/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/HaHaHaunT/SwiftCrosshair/total"></a>
+<a href="https://github.com/HaHaHaunT/SwiftCrosshair/actions/workflows/ci.yml"><img alt="Windows CI" src="https://github.com/HaHaHaunT/SwiftCrosshair/actions/workflows/ci.yml/badge.svg"></a>
+<img alt="Windows 10 and 11 x64" src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-1684FF">
+<a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-34D399"></a>
+</p>
 
-Нативный редактор прицелов и прозрачный оверлей для **Windows 11 x64**. Продолжение существующего приложения на Rust, egui/eframe и Win32. Интерфейс на русском. Всё работает офлайн, без регистрации, телеметрии, WebView, JavaScript и прав администратора.
+## Your crosshair, your workspace
 
-## Интерфейс 0.3.0
-
-Две полноценные темы: **Midnight** (графит, синий и циан) и **Peach** (кремовый фон, персик, коралловые акценты и коричневый текст). Солнце/луна в верхней панели меняет тему сразу. Настройки → Внешний вид содержит все параметры; они сохраняются отдельно от параметров прицела. Перед добавлением UI-параметров старый конфиг сохраняется как `config-before-ui-v3.json`, сам формат данных остаётся совместимым v2.
-
-**Premium UI** включён по умолчанию: полупрозрачные блики и градиенты на кнопках, мягкие тени, статичные волны и фоновый свет, анимации hover/press, переключателей, сворачивания панели, страниц, темы и тостов. Это **имитация glass средствами egui**, без настоящего системного backdrop blur/Mica/Acrylic и без вмешательства в DWM. **Optimized UI** использует те же размеры и компоненты, но непрозрачные заливки, без теней, декоративного света, волн и переходов. Анимации и стекло дополнительно отключаются отдельно. Смена темы и режима не меняет цвет, прозрачность, размер или изображение прицела.
-
-Главная — статус, карточки профиля/монитора/режима/приложения, предпросмотр, быстрые действия, избранные/недавние и горячая клавиша. Коллекция стала адаптивной сеткой с фильтрами Все/Мои/Встроенные/Избранные/Недавние и контекстным меню. Редактор использует слои, центральный холст и отдельный инспектор на широком окне, вертикальные панели на узком. У мониторов есть кликабельная схема расположения. В приложениях добавлен поиск привязок; режим игры на весь экран из 0.2.2 сохранён. Компактный центр управления — 360 × 500 логических px, с прокруткой при необходимости.
-
-Левая панель сворачивается до 64 px и запоминает состояние. Увеличенное стандартное окно — 1280 × 860, минимум — 760 × 460. Системная рамка Windows сохранена: перетаскивание, изменение размера, сворачивание/разворачивание, Snap Layouts и DPI обрабатывает Windows. Шрифт Segoe UI Variable / Segoe UI читается из системного каталога Windows при наличии; fallback — встроенный шрифт egui с кириллицей. Персиковая версия логотипа сохраняет исходную геометрию, EXE и трей используют прежний фирменный значок.
-
-Токены и компоненты находятся в `src/design.rs`, компоновка — `src/ui/premium.rs`, сохранённые действия редактора — в `src/ui.rs` / `stage2.rs`. Lucide растеризуется в нейтральные маски по размеру/DPI и окрашивается при рисовании, поэтому анимации цветов не размножают растровые ресурсы. Собственные переходы ограничивают запрашиваемую частоту примерно 60 Гц и заканчиваются; бесконечных декоративных анимаций нет. Скрытый UI не выполняет свой render pass. Статичный Win32-оверлей по-прежнему не зависит от кадров интерфейса.
-
-Проверки, реальные снимки обеих тем/режимов и базовые измерения: [docs/UI-VALIDATION.md](docs/UI-VALIDATION.md). Глубокая оптимизация движка/RAM в этот этап не входит.
-
-## Переносимый запуск
-
-Перед обновлением библиотеки сохраняется `config-before-presets-v2.json`. Пользовательские прицелы и их копии не удаляются. Новые SVG-пресеты используют режим «Чёткие края»; старые сохраняют прежнее сглаживание. Миниатюры до 96 px не увеличиваются перед показом и выводятся по физической пиксельной сетке. Крупные миниатюры уменьшаются nearest-neighbor. Для возврата к 0.2.0 используйте сохранённую конфигурацию до обновления библиотеки.
-
-Готовый EXE: `dist/SwiftCrosshair/SwiftCrosshair.exe`. Результат компиляции: `target/release/swiftcrosshair.exe`. Все SVG, логотип, иконки и локальная сцена предпросмотра встроены в EXE; внешние assets для запуска не нужны. Сохраняйте LICENSE, THIRD_PARTY_NOTICES.md и каталог licenses вместе с переносимым комплектом.
-
-- Включите прицел кнопкой питания или Ctrl+Alt+X.
-- Закрытие окна сворачивает приложение в трей. Полный выход — через трей или настройки.
-- Ctrl+Alt+E открывает полный редактор; Ctrl+Alt+C — компактное окно 360 × 500 логических пикселей. Последний режим запоминается.
-- Ctrl+Alt+Right / Left переключают профиль; Up / Down меняют размер; PageUp / PageDown — непрозрачность. Все девять сочетаний настраиваются в разделе «Горячие клавиши».
-- Повторный запуск EXE возвращает существующий экземпляр. Для автозапуска используется обычная запись HKCU, без повышения прав.
-
-## Конструктор и рисование
-
-Прицел состоит из независимых слоёв: геометрия, PNG с альфа-каналом и нарисованные пиксели. Восемь базовых форм: точка, крест, крест с разрывом, Т, круг, шеврон, квадрат и ромб. Настраиваются лучи, разрыв, толщина, обводка, центральная точка, RGBA/HEX, поворот, масштаб, непрозрачность и позиция.
-
-В редакторе доступны добавление, выбор, переименование, дублирование, порядок, видимость и блокировка слоёв. Перетаскивайте выбранный элемент в предпросмотре; стрелки перемещают на 1 физический пиксель, Shift+стрелки — на 10. Есть сетка с регулируемым шагом, центрирование слоя и история Ctrl+Z/Y. Одинаковое имя в поле «Группа» объединяет элементы для перемещения; отдельная кнопка применяет масштаб, угол и прозрачность выбранного слоя группе. Группы плоские, без вложенных контейнеров.
-
-Раздел «Рисование» редактирует пиксельный слой. Карандаш соединяет события мыши непрерывной линией. Доступны ластик, пипетка, заливка, линия, прямоугольник, эллипс, кисть, сетка с цветом и шагом, горизонтальная/вертикальная/четырёхсторонняя симметрия. Колёсико масштабирует относительно курсора, средняя кнопка перемещает холст. Инструмент «Выделение» создаёт прямоугольную область; её можно перетаскивать, копировать Ctrl+C и вставлять Ctrl+V через буфер Windows. Есть отражения, поворот на 90°, сохранение содержимого при изменении размера, последние цвета и пользовательские палитры. Уменьшение холста обрезает то, что не помещается; отмена восстанавливает изображение.
-
-Увеличенный холст и предпросмотр в реальном размере видны одновременно. PNG экспортируется с прозрачностью. Общая история профиля ограничена 48 состояниями и 32 MiB пиксельных снимков; локальная история холста — 32 шага. История не сохраняется между запусками.
-
-## Библиотека и обмен
-
-Встроены 64 прицела: 16 оригиналов из версии 0.1.0 с неизменёнными параметрами и 48 новых пресетов с чёткими пиксельными краями. Оригиналы выделены в категорию «Из первой версии» и показываются первыми по умолчанию. Новые рецепты заданы вручную: кресты, точки, Т-образные прицелы, кольца, скобы и геометрические формы, без дробных размеров и произвольных наклонов. Тест сравнивает параметры и отрисованные альфа-маски: не менее 60 различных силуэтов без учёта цвета. Есть поиск, категории, избранное, недавние, сортировка, предпросмотр при наведении и применение одним нажатием. Встроенный профиль при редактировании автоматически копируется в пользовательскую коллекцию.
-
-Формат **.swiftcrosshair v2** — один переносимый JSON-файл с именем, автором, параметрами, всеми слоями, встроенными RGBA-данными изображений, миниатюрой и SHA-256. Зависимости от исходных PNG нет. Контрольная сумма обнаруживает повреждения, но не подтверждает авторство файла. Изображения хранятся декодированными, без извлечения архивов или запуска содержимого.
-
-Можно импортировать через диалог и Drag & Drop, выбирать несколько файлов, экспортировать отмеченные профили и создавать резервную копию пользовательской коллекции. Восстановление добавляет проверенные профили к существующим с новыми ID. Встроенная библиотека не включается в пользовательский backup. Один файл коллекции проверяется целиком перед добавлением; при импорте нескольких самостоятельных файлов корректные файлы обрабатываются независимо.
-
-Лимиты: 512 профилей, 64 слоя на профиль, 16 MiB суммарных RGBA-данных коллекции; PNG-файл до 16 MiB и 2048 × 2048; редактируемый пиксельный холст до 256 × 256; файл профиля до 80 MiB, коллекция/конфигурация до 96 MiB. Отдельный элемент растеризуется в области 1024 × 1024, композиция ограничена 2048 × 2048. Слишком большие изображения и несовместимые версии отклоняются. Импорт не использует пути из файла для записи на диск.
-
-## Оверлей и приложения
-
-Оверлей — обычное окно Win32 с LAYERED, TRANSPARENT, TOPMOST, NOACTIVATE и TOOLWINDOW. Он не получает фокус и пропускает ввод. Не используются DLL-инъекции, чтение памяти игр, графические хуки, драйверы и обходы античитов.
-
-### Игра на весь экран без рамки
-
-Если оверлей виден в обычном оконном режиме игры, но исчезает в её полноэкранных режимах, используйте оконный вывод, развёрнутый SwiftCrosshair:
-
-1. В настройках самой игры выберите **обычный оконный режим** и примените его.
-2. Откройте **SwiftCrosshair → Приложения → Запущенные приложения**. Выберите игровой EXE (для STALZONE — `stalzonew.exe`, а не лаунчер). Добавлять правило привязки необязательно.
-3. Нажмите **«Развернуть выбранную игру без рамки»**. Клиентская область займёт весь монитор, на котором находится игра; рамка и заголовок убираются. Включите оверлей.
-4. Для возврата используйте **«Вернуть исходное окно игры»**. Полный штатный выход из SwiftCrosshair также восстанавливает окно; сворачивание в трей оставляет режим включённым.
-
-Это полноэкранный вид с оконным выводом, а не поддержка эксклюзивного вывода поверх игры. Само переключение рендера в оконный режим выполняется в настройках игры. Нативные операции меняют только оформление и размеры выбранного окна через SetWindowLongPtr/SetWindowPos; права администратора не запрашиваются. Если игра ограничивает размер, разворачивание отменяется. Приложение с несколькими подходящими окнами отклоняется, чтобы не выбрать чужое окно. Одновременно управляется одна игра, автоматического применения после её перезапуска нет.
-
-При аварийном завершении SwiftCrosshair или принудительном завершении через диспетчер задач автоматическое восстановление не гарантируется; исходный вид можно вернуть настройками или перезапуском игры. Тест восстановления проверен на настоящем тестовом окне Win32. Проверка нового режима в STALZONE описана в [docs/WINDOW-MODE-VALIDATION.md](docs/WINDOW-MODE-VALIDATION.md).
-
-Режимы: всегда, только разрешённые приложения, все кроме исключений. Монитор: основной, выбранный, активного приложения или все подключённые. Центрирование: физический экран, клиентская область активного окна или ручная позиция. Есть смещения профиля и сброс точного центрирования. Для клиентской области и ручной позиции создаётся один целевой оверлей даже при выборе всех мониторов.
-
-Привязка приложения содержит имя, полный путь EXE, профиль, монитор, смещения X/Y и разрешение показа. Список запущенных приложений показывает настоящие системные иконки EXE. Foreground, изменения расположения и жизненного цикла окон отслеживаются WinEventHook; разрешение и конфигурация экранов — Windows-сообщениями. Постоянного опроса процессов нет. Ручное выключение имеет приоритет. Причины состояния видны на главной, в диагностике и трее: активен, скрыт пользователем/правилом, ожидание приложения, приложение вне списка, монитор недоступен. При недоступном выбранном мониторе оверлей скрывается.
-
-Трей содержит статус, включение, избранные, мониторы, компактное окно, редактор, настройки и выход. Горячие клавиши используют RegisterHotKey с MOD_NOREPEAT; глобального клавиатурного хука нет. При изменении сочетаний конфликт откатывает прежний набор; при запуске конфликт отдельного сочетания сохраняет остальные успешно зарегистрированные клавиши.
-
-## Интерфейс и диагностика
-
-Главная показывает активный профиль, монитор, разрешение, активное приложение, режим и причину состояния; DPI доступен в мониторах и диагностике. Есть быстрые действия и последние прицелы. Предпросмотр: тёмный, светлый, нейтральный, контрастный, шахматный, встроенная локальная игровая сцена, нарисованный кодом пейзаж и пользовательский PNG; реальный размер или ×4. Компактный режим содержит основные переключатели, профиль, монитор, размер, прозрачность и переход в редактор.
-
-Настройки → Диагностика: версия программы и Windows, RAM/private bytes, CPU одного ядра, GDI/USER/handles, мониторы, DPI, состояние оверлея и регистрации клавиш, число загрузок bitmap, последние ошибки. Счётчики обновляются только при открытой диагностике. Копируемый отчёт не содержит путей, названий пользовательских профилей, активных приложений или текстов внутренних ошибок. Успешные действия сопровождаются краткими уведомлениями, удаление пользовательского профиля требует подтверждения.
-
-Статичный оверлей хранит bitmap в Windows и не перерисовывается каждый кадр игры. Нативный поток блокируется в GetMessage. Изменения метаданных профиля не перезагружают bitmap. Кэш Lucide ограничен 384 текстурами, кэш системных иконок — 256.
-
-## Совместимость и данные
-
-Данные находятся в `%LOCALAPPDATA%/SwiftCrosshair`. Формат конфигурации v1 автоматически мигрирует в v2; перед первым сохранением оставляется `config-v1.json`. Старые профили сохраняются как редактируемые пользовательские, к ним добавляется новая библиотека. Горячие клавиши, правила приложений, мониторы, параметры старта и данные изображений сохраняются. Настройка HKCU автозапуска не изменяется миграцией.
-
-Запись атомарная: временный файл, fsync, MoveFileExW; предыдущая корректная конфигурация — `config.bak`. Повреждённая конфигурация сохраняется отдельно перед попыткой восстановления. Настройки автоматически сохраняются после 450 мс без изменений. Формат v2 не предназначен для открытия в версии 0.1.0; для отката используйте сохранённый v1 backup.
-
-## Сборка
-
-Фактически проверено: Rust 1.100.1, GNU x64 и официальный llvm-mingw 20261202. MSVC с Visual Studio C++ Build Tools и Windows SDK предусмотрен, но в этой среде не проверялся. Зависимости закреплены Cargo.toml и Cargo.lock. Сеть нужна только разработчику для первоначального получения зависимостей.
-
-```powershell
-cargo fmt --check
-cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked
-cargo build --locked --release
-```
-
-Полный скрипт комплектации:
-
-```powershell
-./scripts/build.ps1 -Verify -DesktopTests
-```
-
-`-DesktopTests` создаёт временный настоящий оверлей; нужен интерактивный рабочий стол и закрытый SwiftCrosshair. Для CI этот тест помечен ignored. Локальные `.tools` и `.cargo/config.toml` не входят в Git. Если LLVM-mingw размещён в `.tools/llvm-mingw-*-ucrt-x86_64`, скрипт добавляет его в PATH. GNU-сборка здесь использует `-C link-self-contained=yes`. После загрузки зависимостей возможна сборка `cargo build --offline --locked --release`.
-
-## Дизайн, Lucide и лицензии
-
-Сохранён предоставленный логотип. Цветовая система 0.3.0 развивается в Midnight и Peach: токены находятся в src/design.rs. ICO содержит размеры 16–256; маленькие размеры используют упрощённую центральную S. Генератор: scripts/prepare-brand.ps1.
-
-Оригинальные SVG **Lucide 0.468.0** находятся в assets/icons; источник и SHA-256 закреплены рядом. Официальный источник: https://github.com/lucide-icons/lucide/tree/0.468.0/icons . Единственный компонент src/icons.rs поддерживает цвет, размер 14/16/20/24/32 и DPI; ключ кэша масок учитывает имя, логический размер, физическое разрешение и DPI. Цвет/альфа применяются при рисовании и не требуют отдельного bitmap. В EXE включён только используемый поднабор. Сетка 24 × 24, stroke-width=2; CDN и сетевой загрузки нет. Значки действий нейтральные, активные голубые или коралловые согласно теме, опасные красные, кнопки без текста имеют tooltip. Настоящие системные иконки сторонних EXE используются только в выборе приложений. Эмодзи в интерфейсе нет.
-
-Lucide ISC, Feather MIT, лицензии Rust-библиотек и шрифтов включены в THIRD_PARTY_NOTICES.md и licenses. Сборочный скрипт проверяет наличие уведомлений. Внешнее оформление окна и меню трея рисует Windows.
-
-## Архитектура
-
-| Модуль | Назначение |
+| Midnight | Peach |
 | --- | --- |
-| model.rs | Версия формата, элементы/слои/группы, профили, правила, валидация |
-| library.rs | 16 оригиналов + 48 чётких рецептов, обновление библиотеки и проверка силуэтов |
-| render.rs | Растеризация элемента, alpha-композиция слоёв, трансформации |
-| native.rs | GetMessage, Win32-оверлеи, WinEventHook, мониторы, tray, hotkeys, HKCU, системные иконки |
-| window_mode.rs | Разворачивание обычного окна игры без рамки и восстановление прежнего оформления/положения |
-| pixel.rs | Пиксельные инструменты, выделение, преобразования, симметрия, история |
-| storage.rs | Миграция, bounded read, PNG, переносимые профили/backup, SHA-256, атомарная запись |
-| clipboard.rs | Изображения и текст в буфере Windows |
-| diagnostics.rs | Счётчики текущего процесса и версия Windows |
-| icons.rs | Единый Lucide-компонент, нейтральные SVG-маски и DPI-кэш |
-| design.rs | Midnight/Peach, Premium/Optimized, токены, поверхности, переключатели, временные переходы |
-| ui/premium.rs | Оболочка, дашборд, галерея, компоновка редактора, схемы дисплеев, настройки и компактный режим |
-| ui/review.rs | Изолированный запуск настоящего eframe-интерфейса для снимков и измерений, без глобальных горячих клавиш и изменения игр |
-| ui.rs, ui/stage2.rs | Существующие экраны и расширения второго этапа |
-| i18n.rs | Стабильные ключи навигации и геометрических форм |
+| ![Actual Midnight interface](docs/screenshots/ui-0.3.0/midnight-premium-home.png) | ![Actual Peach interface](docs/screenshots/ui-0.3.0/peach-premium-home.png) |
 
-## Проверки и ограничения
+Real screenshots from 0.3.0; 0.3.1 retains that design and adds release packaging and update checks. The application interface is currently in Russian.
 
-Проверка исправления пресетов: [docs/PRESET-VALIDATION.md](docs/PRESET-VALIDATION.md). Существующие замеры RAM/CPU версии 0.2.0: [docs/VALIDATION.md](docs/VALIDATION.md). Оптимизация RAM в 0.2.1 не выполнялась. Изменения: [CHANGELOG.md](CHANGELOG.md).
+- 64 curated presets, including all 16 originals. Search, categories, favourites and recent profiles; built-ins remain protected.
+- Geometry, PNG and pixel layers; independent transforms, visibility, locking, ordering, groups and undo/redo.
+- Continuous pixel drawing, symmetry, selection, clipboard images and transparent PNG export.
+- Portable `.swiftcrosshair` profiles with embedded images, validation and collection backups.
+- Application rules, monitor selection, offsets and nine configurable global shortcuts using RegisterHotKey.
+- Reversible **borderless game window** mode, confirmed working by the user with STALZONE. Start the game in ordinary windowed mode, then expand its window from Applications.
+- Native tray, compact window, diagnostics and automatic local configuration backups.
 
-- Эксклюзивный полноэкранный режим может перекрывать обычные окна. Основной сценарий — оконный и безрамочный режим.
-- Совместимость с конкретными играми/античитами и влияние на FPS не измерялись.
-- Реальные смешанные DPI, горячее подключение мониторов, сон/пробуждение и смена разрешения в игре требуют аппаратного испытания. Проверены реальные 125% DPI и дополнительные коэффициенты масштаба UI 100/125/150/200%; это не замена тесту всех физических DPI.
-- Проверка простоя и краткий стресс ресурсов не доказывают отсутствие всех утечек при многодневной работе.
-- Путь EXE может быть недоступен у защищённого процесса; Windows может не предоставить его значок. При переносе EXE правило привязки нужно обновить.
-- Группы плоские; размеры и объём коллекции ограничены указанными лимитами. Пиксельный редактор использует прямоугольное выделение и изменяет один выбранный слой.
-- Автозапуск после нового входа, перезапуск Explorer, чистая Windows, MSVC и все жизненные циклы конкретных игр вручную не проверены.
-- Установщика, сайта, облака, телеметрии, автоматических обновлений и системы публичного распространения нет.
+**Premium UI** adds subtle highlights, shadows and short transitions. **Optimized UI** uses the same controls/layout with opaque fills and no decorative transitions or glow. Glass is a visual simulation, not desktop blur. Static overlays are event driven, not redrawn on every game frame.
+
+## Download and install
+
+Get files from [GitHub Releases](https://github.com/HaHaHaunT/SwiftCrosshair/releases/latest). No Rust, SDK or development tools are needed to run them.
+
+| File | Use |
+| --- | --- |
+| `SwiftCrosshair-Portable.zip` | Extract to a writable folder and run the EXE. Includes docs/licenses. `portable.flag` keeps settings in the adjacent `data/` folder. |
+| `SwiftCrosshair.exe` | Standalone app. Uses `%LOCALAPPDATA%/SwiftCrosshair` unless started with `--portable` or beside `portable.flag`. |
+| `SwiftCrosshair-Setup.exe` | Per-user installer: destination chooser, Start menu entry and optional desktop shortcut. No elevation for a user-writable destination. |
+| `SHA256SUMS.txt` | SHA-256 checksums for the above files. |
+
+Targets Windows **10 1809+ / 11 x64**. Windows 11 is tested locally; a Windows 10 machine and a clean machine without development tools have not been tested. A compatible graphics driver is required for the native editor.
+
+Verify a download with `Get-FileHash .\SwiftCrosshair-Setup.exe -Algorithm SHA256` and compare against `SHA256SUMS.txt`. Checksums detect corruption; they do not replace publisher signing. **The application is currently unsigned.** Do not disable Defender/SmartScreen.
+
+## First use
+
+1. Select a preset and enable the overlay, or press **Ctrl+Alt+X**.
+2. Select your monitor and reset offsets for automatic centring.
+3. Use a windowed/borderless game. For STALZONE, use the app's reversible borderless action if the game's fullscreen modes hide the crosshair.
+4. Close the window to keep the app in the tray. Use **Exit** in the tray/settings to stop it completely.
+
+Ctrl+Alt+E opens the editor; Ctrl+Alt+C opens compact mode. Ctrl+Alt+Left/Right changes profiles, Up/Down changes size, PageUp/PageDown changes opacity. All nine shortcuts are configurable.
+
+## Updates and data
+
+Checks are **off by default**. Enable the startup check or check manually in Settings / About. A short-lived worker requests public release metadata from `api.github.com` over HTTPS using WinHTTP. SemVer comparison selects stable versions; experimental releases are opt-in. No account, telemetry or persistent update process is used.
+
+The app shows the new version/notes and opens its GitHub download page. **This release does not download, verify or replace the running EXE automatically.** Download, verify SHA-256, quit through the tray, then replace the portable EXE or run the installer. Preserve `data/` when updating a portable folder. Installer updates and uninstall retain settings; uninstall removes autorun only if it points to that installed EXE.
+
+Existing 0.1–0.3 profiles/settings migrate with backups. To move into portable mode, quit and copy `%LOCALAPPDATA%/SwiftCrosshair` contents into the portable folder's `data/` before launching it. Back up your collection first.
+
+## FAQ
+
+**Exclusive fullscreen?** An ordinary overlay may be hidden. Use windowed/borderless mode; expanding a game window does not change its renderer.
+
+**Game injection?** No DLL injection, game memory access, graphics hooks, kernel driver or anti-cheat bypass. Compatibility with every game/anti-cheat is not guaranteed. Follow your game's rules.
+
+**Offline?** All editing/overlay features work offline. Optional release checks and links require internet. No CDN assets or JavaScript in the app.
+
+**Memory use?** A 0.3.0 local measurement with 82 profiles/home open recorded about 94 MiB working set during a short idle sample. This is not a fixed budget or guarantee. See [measurements/limits](docs/UI-VALIDATION.md); deep RAM optimisation has not been performed.
+
+**Shortcut conflicts?** Another program may have registered the combination. Choose another. No global keyboard hook is installed.
+
+## Build from source
+
+On Windows x64, install **Rust 1.100.1**, MSVC C++ Build Tools and Windows SDK:
+
+```powershell
+git clone https://github.com/HaHaHaunT/SwiftCrosshair.git
+cd SwiftCrosshair
+./scripts/build.ps1 -Verify
+./scripts/package.ps1 -SkipBuild
+```
+
+The scripts check formatting/Clippy/tests, collect licenses and build the EXE. Packaging fetches a pinned, checksum/signature-verified Inno Setup compiler if needed. Outputs: `dist/release/`. MSVC builds use a static CRT. The existing GNU/llvm-mingw developer toolchain is also supported. No executable packer is used.
+
+CI checks pushes/PRs. A matching stable `vX.Y.Z` tag builds, tests, packages and publishes a release. Manual dispatch accepts an existing tag. See [release instructions](docs/RELEASING.md) and [contributing](CONTRIBUTING.md).
+
+## Project
+
+Created by **HaunT**. [Changelog](CHANGELOG.md) · [Bug reports](https://github.com/HaHaHaunT/SwiftCrosshair/issues/new/choose) · [Security](SECURITY.md) · [Detailed notes in Russian](docs/FEATURES-RU.md).
+
+[MIT license](LICENSE), unchanged. Original Lucide 0.468.0 SVGs use ISC with Feather attribution. The selected icons, logo and notices are embedded in the EXE. Full third-party licenses are included in downloads and can be exported from About.
