@@ -267,5 +267,19 @@ mod tests {
             serde_json::from_str::<Preferences>("{}").unwrap()
         );
         assert!(!Preferences::default().check_on_start);
+        assert!(
+            select(
+                br#"{"tag_name":"v0.3.1+build.9","body":null}"#,
+                "0.3.1",
+                false
+            )
+            .unwrap()
+            .is_none()
+        );
+    }
+    #[test]
+    #[ignore = "Requests public GitHub release metadata over HTTPS"]
+    fn github_metadata_request() {
+        assert!(fetch(false).is_ok());
     }
 }

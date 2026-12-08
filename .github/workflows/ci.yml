@@ -25,3 +25,8 @@ jobs:
       - name: Format, Clippy, tests and release compilation
         shell: pwsh
         run: ./scripts/build.ps1 -Verify
+      - name: Package and test installer without publishing
+        shell: pwsh
+        run: |
+          ./scripts/package.ps1 -SkipBuild
+          ./scripts/test-installer.ps1

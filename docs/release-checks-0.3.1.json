@@ -1,0 +1,16 @@
+{
+  "Version": "0.3.1",
+  "Date": "2026-12-08",
+  "RustSecDatabaseCommit": "35cac1c5054654c38bccc4e77818412dd03f1f3d",
+  "Advisories": 1629,
+  "CargoLockDependencies": 289,
+  "KnownVulnerabilities": 0,
+  "Warnings": 0,
+  "GitleaksHistory": "no findings",
+  "GitleaksStagedDiff": "no findings",
+  "RegularTests": 23,
+  "NativeDesktopContracts": 2,
+  "LiveWinHttpTests": 1,
+  "InstallerLifecycle": "install/reinstall/uninstall passed; user data retained",
+  "LocalExeDeveloperPaths": 0
+}

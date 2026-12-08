@@ -37,10 +37,11 @@ impl App {
         }
         let mut open = true;
         egui::Window::new("Обновления SwiftCrosshair")
+            .default_width(440.)
             .open(&mut open).collapsible(false).resizable(false)
             .anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO)
             .show(ctx, |ui| {
-                ui.set_width(ui.available_width().clamp(280., 440.));
+                ui.set_width((ctx.viewport_rect().width() - 48.).clamp(240., 440.));
                 let logo = if self.config.light { &self.logo_peach } else { &self.logo };
                 ui.add(egui::Image::new(logo).fit_to_exact_size(Vec2::splat(48.)));
                 ui.label(format!("Установлена версия {}", env!("CARGO_PKG_VERSION")));

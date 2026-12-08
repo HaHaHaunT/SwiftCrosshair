@@ -1,4 +1,4 @@
-param([switch]$Verify,[switch]$DesktopTests)
+param([switch]$Verify,[switch]$DesktopTests,[string]$OutputDirectory)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $cargoBin = Join-Path $env:USERPROFILE '.cargo/bin'
@@ -24,7 +24,7 @@ try {
     }
     if($DesktopTests) { cargo test --locked contract -- --ignored --test-threads=1; if($LASTEXITCODE -ne 0) { throw 'desktop test failed' } }
     cargo build --locked --release; if($LASTEXITCODE -ne 0) { throw 'release build failed' }
-    $dist = Join-Path $root 'dist/SwiftCrosshair'
+    $dist = if($OutputDirectory) { [IO.Path]::GetFullPath((Join-Path $root $OutputDirectory)) } else { Join-Path $root 'dist/SwiftCrosshair' }
     New-Item -ItemType Directory -Force $dist,(Join-Path $dist 'assets/icons') | Out-Null
     Copy-Item (Join-Path $root 'target/release/swiftcrosshair.exe') (Join-Path $dist 'SwiftCrosshair.exe') -Force
     foreach($name in @('README.md','README.ru.md','CHANGELOG.md','THIRD_PARTY_NOTICES.md','THIRD_PARTY_LICENSES.txt','LICENSE')) { if(Test-Path (Join-Path $root $name)) { Copy-Item (Join-Path $root $name) $dist -Force } }

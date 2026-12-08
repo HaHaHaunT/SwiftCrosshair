@@ -135,6 +135,21 @@ impl Review {
             size: Vec2::new(760., 460.),
             ..base.clone()
         });
+        // Actual app windows with explicit sample release metadata.
+        for light in [false, true] {
+            for premium in [true, false] {
+                cases.push(Case {
+                    name: format!(
+                        "{}-{}-update",
+                        if light { "peach" } else { "midnight" },
+                        if premium { "premium" } else { "optimized" }
+                    ),
+                    light,
+                    premium,
+                    ..base.clone()
+                });
+            }
+        }
         if let Some(filter) =
             std::env::args().find_map(|s| s.strip_prefix("--review-filter=").map(str::to_owned))
         {
@@ -168,6 +183,15 @@ impl Review {
         let case = &self.cases[self.index];
         app.page = case.page;
         app.config.active = 10000;
+        app.updater = crate::updates::Checker::default();
+        if case.name.ends_with("-update") {
+            app.updater.show = true;
+            app.updater.result = Some(Ok(Some(crate::updates::Release {
+                version: semver::Version::parse("0.4.0").unwrap(),
+                notes: "Пример окна обновления — тестовые данные UI-review.\n\nНовая версия показывается после проверки GitHub. Загрузка и установка выполняются по решению пользователя.".into(),
+                url: crate::updates::RELEASES.into(),
+            })));
+        }
         app.config.light = case.light;
         app.config.compact = case.compact;
         app.config.ui.mode = if case.premium {
