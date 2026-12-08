@@ -18,7 +18,16 @@ try {
         Copy-Item -LiteralPath (Join-Path $root $name) -Destination $portable -Force
     }
     [IO.File]::WriteAllText((Join-Path $portable 'portable.flag'), '')
-    Compress-Archive -LiteralPath $portable -DestinationPath (Join-Path $output 'SwiftCrosshair-Portable.zip') -Force
+    # Never archive the staging directory wholesale: it may contain user data
+    # if a developer previously launched the portable executable there.
+    $zipPath = Join-Path $output 'SwiftCrosshair-Portable.zip'
+    $stream = [IO.File]::Open($zipPath, [IO.FileMode]::Create)
+    $archive = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Create)
+    try {
+        foreach($name in @('SwiftCrosshair.exe','LICENSE','THIRD_PARTY_NOTICES.md','THIRD_PARTY_LICENSES.txt','README.md','README.ru.md','CHANGELOG.md','portable.flag')) {
+            [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, (Join-Path $portable $name), "SwiftCrosshair/$name", [IO.Compression.CompressionLevel]::Optimal) | Out-Null
+        }
+    } finally { $archive.Dispose(); $stream.Dispose() }
     if(!$Iscc) { $Iscc = & (Join-Path $PSScriptRoot 'bootstrap-inno.ps1') }
     & $Iscc "/DAppVersion=$version" "/DSourceDir=$portable" "/DOutputDir=$output" (Join-Path $root 'installer/SwiftCrosshair.iss')
     if($LASTEXITCODE -ne 0) { throw 'Installer compilation failed' }
