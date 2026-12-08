@@ -290,6 +290,8 @@ impl App {
                                 }
                             });
                         ui.add_space(8.);
+                        ui.checkbox(&mut p.geometry.crisp, "Чёткие края")
+                            .on_hover_text("Растеризация без сглаживания. Оригиналы первой версии сохраняют прежнюю отрисовку.");
                         ui.horizontal(|ui| {
                             let color = &mut p.geometry.color;
                             ui.color_edit_button_srgba_unmultiplied(color);
@@ -509,7 +511,11 @@ impl App {
                 .config
                 .profiles
                 .sort_by_key(|p| std::cmp::Reverse(p.last_used)),
-            _ => self.config.profiles.sort_by_key(|p| p.category.label()),
+            2 => self.config.profiles.sort_by_key(|p| p.category.label()),
+            _ => self
+                .config
+                .profiles
+                .sort_by_key(|p| (p.category != Category::Original, p.name.to_lowercase())),
         }
         egui::ScrollArea::vertical().show(ui, |ui| {
             let mut shown = 0;
@@ -555,7 +561,17 @@ impl App {
                                         f.rgba,
                                     )
                                     .unwrap();
-                                    let thumbnail = image::imageops::thumbnail(&source, 96, 96);
+                                    let longest = source.width().max(source.height());
+                                    let thumbnail = if longest <= 96 {
+                                        source
+                                    } else {
+                                        image::imageops::resize(
+                                            &source,
+                                            (source.width() * 96 / longest).max(1),
+                                            (source.height() * 96 / longest).max(1),
+                                            image::imageops::FilterType::Nearest,
+                                        )
+                                    };
                                     let image = egui::ColorImage::from_rgba_unmultiplied(
                                         [thumbnail.width() as usize, thumbnail.height() as usize],
                                         thumbnail.as_raw(),
@@ -574,9 +590,11 @@ impl App {
                                     );
                                     ui.painter().rect_filled(rect, 6, BG);
                                     let sz = t.resolution_vec2();
-                                    let factor = (40. / sz.x.max(sz.y)).min(1.);
-                                    let dest =
-                                        egui::Rect::from_center_size(rect.center(), sz * factor);
+                                    let dpi = ui.ctx().pixels_per_point();
+                                    let factor = (40. * dpi / sz.x.max(sz.y)).min(1.);
+                                    let physical = (sz * factor).round();
+                                    let min = (rect.center() * dpi - physical / 2.).round() / dpi;
+                                    let dest = egui::Rect::from_min_size(min, physical / dpi);
                                     ui.painter().image(
                                         t.id(),
                                         dest,
@@ -589,10 +607,10 @@ impl App {
                                     response.on_hover_ui(|ui| {
                                         ui.label(&p.name);
                                         ui.label(p.category.label());
-                                        ui.add(
-                                            egui::Image::new(t)
-                                                .fit_to_exact_size(t.resolution_vec2() * 3.),
-                                        );
+                                        ui.label("×4 · чёткие пиксели");
+                                        ui.add(egui::Image::new(t).fit_to_exact_size(
+                                            t.resolution_vec2() * 4. / ui.ctx().pixels_per_point(),
+                                        ));
                                     });
                                 }
                                 if self

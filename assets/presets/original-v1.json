@@ -1,0 +1,786 @@
+[
+  {
+    "id": 1,
+    "name": "Swift / Cyan",
+    "favorite": true,
+    "mode": "Geometry",
+    "geometry": {
+      "shape": "Gap",
+      "size": 64.0,
+      "thickness": 2.0,
+      "length": 6.0,
+      "gap": 2.0,
+      "color": [
+        0,
+        200,
+        240,
+        255
+      ],
+      "outline": true,
+      "outline_color": [
+        0,
+        0,
+        0,
+        220
+      ],
+      "outline_width": 1.0,
+      "dot": false,
+      "arms": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "raster": null,
+    "width": 32.0,
+    "height": 32.0,
+    "keep_aspect": true,
+    "nearest": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "opacity": 1.0,
+    "rotation": 0.0,
+    "offset": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Precision / Mint",
+    "favorite": true,
+    "mode": "Geometry",
+    "geometry": {
+      "shape": "Dot",
+      "size": 64.0,
+      "thickness": 2.0,
+      "length": 8.0,
+      "gap": 4.0,
+      "color": [
+        52,
+        211,
+        153,
+        255
+      ],
+      "outline": true,
+      "outline_color": [
+        0,
+        0,
+        0,
+        220
+      ],
+      "outline_width": 1.0,
+      "dot": false,
+      "arms": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "raster": null,
+    "width": 32.0,
+    "height": 32.0,
+    "keep_aspect": true,
+    "nearest": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "opacity": 1.0,
+    "rotation": 0.0,
+    "offset": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Classic / White",
+    "favorite": true,
+    "mode": "Geometry",
+    "geometry": {
+      "shape": "Cross",
+      "size": 64.0,
+      "thickness": 2.0,
+      "length": 10.0,
+      "gap": 6.0,
+      "color": [
+        241,
+        243,
+        245,
+        255
+      ],
+      "outline": true,
+      "outline_color": [
+        0,
+        0,
+        0,
+        220
+      ],
+      "outline_width": 1.0,
+      "dot": false,
+      "arms": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "raster": null,
+    "width": 32.0,
+    "height": 32.0,
+    "keep_aspect": true,
+    "nearest": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "opacity": 1.0,
+    "rotation": 0.0,
+    "offset": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Tactical / Lime",
+    "favorite": false,
+    "mode": "Geometry",
+    "geometry": {
+      "shape": "Tee",
+      "size": 64.0,
+      "thickness": 2.0,
+      "length": 12.0,
+      "gap": 2.0,
+      "color": [
+        163,
+        230,
+        53,
+        255
+      ],
+      "outline": true,
+      "outline_color": [
+        0,
+        0,
+        0,
+        220
+      ],
+      "outline_width": 1.0,
+      "dot": false,
+      "arms": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "raster": null,
+    "width": 32.0,
+    "height": 32.0,
+    "keep_aspect": true,
+    "nearest": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "opacity": 1.0,
+    "rotation": 0.0,
+    "offset": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Orbit / Cyan",
+    "favorite": false,
+    "mode": "Geometry",
+    "geometry": {
+      "shape": "Circle",
+      "size": 64.0,
+      "thickness": 2.0,
+      "length": 6.0,
+      "gap": 4.0,
+      "color": [
+        0,
+        200,
+        240,
+        255
+      ],
+      "outline": true,
+      "outline_color": [
+        0,
+        0,
+        0,
+        220
+      ],
+      "outline_width": 1.0,
+      "dot": false,
+      "arms": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "raster": null,
+    "width": 32.0,
+    "height": 32.0,
+    "keep_aspect": true,
+    "nearest": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "opacity": 1.0,
+    "rotation": 0.0,
+    "offset": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Arrow / Amber",
+    "favorite": false,
+    "mode": "Geometry",
+    "geometry": {
+      "shape": "Chevron",
+      "size": 64.0,
+      "thickness": 2.0,
+      "length": 8.0,
+      "gap": 6.0,
+      "color": [
+        251,
+        191,
+        36,
+        255
+      ],
+      "outline": true,
+      "outline_color": [
+        0,
+        0,
+        0,
+        220
+      ],
+      "outline_width": 1.0,
+      "dot": false,
+      "arms": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "raster": null,
+    "width": 32.0,
+    "height": 32.0,
+    "keep_aspect": true,
+    "nearest": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "opacity": 1.0,
+    "rotation": 0.0,
+    "offset": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Box / Ice",
+    "favorite": false,
+    "mode": "Geometry",
+    "geometry": {
+      "shape": "Square",
+      "size": 64.0,
+      "thickness": 2.0,
+      "length": 10.0,
+      "gap": 2.0,
+      "color": [
+        186,
+        230,
+        253,
+        255
+      ],
+      "outline": true,
+      "outline_color": [
+        0,
+        0,
+        0,
+        220
+      ],
+      "outline_width": 1.0,
+      "dot": false,
+      "arms": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "raster": null,
+    "width": 32.0,
+    "height": 32.0,
+    "keep_aspect": true,
+    "nearest": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "opacity": 1.0,
+    "rotation": 0.0,
+    "offset": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Diamond / Rose",
+    "favorite": false,
+    "mode": "Geometry",
+    "geometry": {
+      "shape": "Diamond",
+      "size": 64.0,
+      "thickness": 2.0,
+      "length": 12.0,
+      "gap": 4.0,
+      "color": [
+        251,
+        113,
+        133,
+        255
+      ],
+      "outline": true,
+      "outline_color": [
+        0,
+        0,
+        0,
+        220
+      ],
+      "outline_width": 1.0,
+      "dot": false,
+      "arms": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "raster": null,
+    "width": 32.0,
+    "height": 32.0,
+    "keep_aspect": true,
+    "nearest": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "opacity": 1.0,
+    "rotation": 0.0,
+    "offset": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Micro / White",
+    "favorite": false,
+    "mode": "Geometry",
+    "geometry": {
+      "shape": "Gap",
+      "size": 36.0,
+      "thickness": 2.0,
+      "length": 6.0,
+      "gap": 6.0,
+      "color": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "outline": true,
+      "outline_color": [
+        0,
+        0,
+        0,
+        220
+      ],
+      "outline_width": 1.0,
+      "dot": false,
+      "arms": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "raster": null,
+    "width": 32.0,
+    "height": 32.0,
+    "keep_aspect": true,
+    "nearest": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "opacity": 1.0,
+    "rotation": 0.0,
+    "offset": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": 10,
+    "name": "Focus / Green",
+    "favorite": false,
+    "mode": "Geometry",
+    "geometry": {
+      "shape": "Circle",
+      "size": 64.0,
+      "thickness": 2.0,
+      "length": 8.0,
+      "gap": 2.0,
+      "color": [
+        74,
+        222,
+        128,
+        255
+      ],
+      "outline": true,
+      "outline_color": [
+        0,
+        0,
+        0,
+        220
+      ],
+      "outline_width": 1.0,
+      "dot": true,
+      "arms": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "raster": null,
+    "width": 32.0,
+    "height": 32.0,
+    "keep_aspect": true,
+    "nearest": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "opacity": 1.0,
+    "rotation": 0.0,
+    "offset": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Range / Blue",
+    "favorite": false,
+    "mode": "Geometry",
+    "geometry": {
+      "shape": "Cross",
+      "size": 64.0,
+      "thickness": 2.0,
+      "length": 10.0,
+      "gap": 4.0,
+      "color": [
+        22,
+        132,
+        255,
+        255
+      ],
+      "outline": true,
+      "outline_color": [
+        0,
+        0,
+        0,
+        220
+      ],
+      "outline_width": 1.0,
+      "dot": false,
+      "arms": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "raster": null,
+    "width": 32.0,
+    "height": 32.0,
+    "keep_aspect": true,
+    "nearest": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "opacity": 1.0,
+    "rotation": 0.0,
+    "offset": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Scout / Orange",
+    "favorite": false,
+    "mode": "Geometry",
+    "geometry": {
+      "shape": "Tee",
+      "size": 64.0,
+      "thickness": 2.0,
+      "length": 12.0,
+      "gap": 6.0,
+      "color": [
+        251,
+        146,
+        60,
+        255
+      ],
+      "outline": true,
+      "outline_color": [
+        0,
+        0,
+        0,
+        220
+      ],
+      "outline_width": 1.0,
+      "dot": false,
+      "arms": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "raster": null,
+    "width": 32.0,
+    "height": 32.0,
+    "keep_aspect": true,
+    "nearest": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "opacity": 1.0,
+    "rotation": 0.0,
+    "offset": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": 13,
+    "name": "Needle / Cyan",
+    "favorite": false,
+    "mode": "Geometry",
+    "geometry": {
+      "shape": "Chevron",
+      "size": 64.0,
+      "thickness": 2.0,
+      "length": 6.0,
+      "gap": 2.0,
+      "color": [
+        34,
+        211,
+        238,
+        255
+      ],
+      "outline": true,
+      "outline_color": [
+        0,
+        0,
+        0,
+        220
+      ],
+      "outline_width": 1.0,
+      "dot": false,
+      "arms": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "raster": null,
+    "width": 32.0,
+    "height": 32.0,
+    "keep_aspect": true,
+    "nearest": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "opacity": 1.0,
+    "rotation": 0.0,
+    "offset": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Frame / Violet",
+    "favorite": false,
+    "mode": "Geometry",
+    "geometry": {
+      "shape": "Square",
+      "size": 64.0,
+      "thickness": 2.0,
+      "length": 8.0,
+      "gap": 4.0,
+      "color": [
+        167,
+        139,
+        250,
+        255
+      ],
+      "outline": true,
+      "outline_color": [
+        0,
+        0,
+        0,
+        220
+      ],
+      "outline_width": 1.0,
+      "dot": false,
+      "arms": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "raster": null,
+    "width": 32.0,
+    "height": 32.0,
+    "keep_aspect": true,
+    "nearest": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "opacity": 1.0,
+    "rotation": 0.0,
+    "offset": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": 15,
+    "name": "Gem / White",
+    "favorite": false,
+    "mode": "Geometry",
+    "geometry": {
+      "shape": "Diamond",
+      "size": 64.0,
+      "thickness": 2.0,
+      "length": 10.0,
+      "gap": 6.0,
+      "color": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "outline": true,
+      "outline_color": [
+        0,
+        0,
+        0,
+        220
+      ],
+      "outline_width": 1.0,
+      "dot": false,
+      "arms": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "raster": null,
+    "width": 32.0,
+    "height": 32.0,
+    "keep_aspect": true,
+    "nearest": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "opacity": 1.0,
+    "rotation": 0.0,
+    "offset": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": 16,
+    "name": "Pin / Red",
+    "favorite": false,
+    "mode": "Geometry",
+    "geometry": {
+      "shape": "Dot",
+      "size": 64.0,
+      "thickness": 2.0,
+      "length": 12.0,
+      "gap": 2.0,
+      "color": [
+        248,
+        113,
+        113,
+        255
+      ],
+      "outline": true,
+      "outline_color": [
+        0,
+        0,
+        0,
+        220
+      ],
+      "outline_width": 1.0,
+      "dot": false,
+      "arms": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "raster": null,
+    "width": 32.0,
+    "height": 32.0,
+    "keep_aspect": true,
+    "nearest": true,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "opacity": 1.0,
+    "rotation": 0.0,
+    "offset": [
+      0,
+      0
+    ]
+  }
+]

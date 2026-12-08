@@ -60,7 +60,7 @@ impl Default for Stage2 {
             last_edit: None,
             restoring: false,
             category: None,
-            sort: 0,
+            sort: 3,
             recent_only: false,
             batch: Default::default(),
             zoom_preview: false,
@@ -239,6 +239,8 @@ impl App {
         if let Some((_, f, t)) = &self.preview {
             let d = zoom / ui.ctx().pixels_per_point();
             let min = center + Vec2::new(f.dx as f32, f.dy as f32) * d;
+            let dpi = ui.ctx().pixels_per_point();
+            let min = (min * dpi).round() / dpi;
             painter.image(
                 t.id(),
                 egui::Rect::from_min_size(min, Vec2::new(f.width as f32, f.height as f32) * d),
@@ -311,15 +313,45 @@ impl App {
                 });
             ui.checkbox(&mut self.extra.recent_only, "Недавние");
             egui::ComboBox::from_id_salt("library-sort")
-                .selected_text(["По имени", "Недавно использованные", "Категория"][self.extra.sort])
+                .selected_text(
+                    [
+                        "По имени",
+                        "Недавно использованные",
+                        "Категория",
+                        "Оригиналы первыми",
+                    ][self.extra.sort],
+                )
                 .show_ui(ui, |ui| {
-                    for (i, s) in ["По имени", "Недавно использованные", "Категория"]
-                        .into_iter()
-                        .enumerate()
+                    for (i, s) in [
+                        "По имени",
+                        "Недавно использованные",
+                        "Категория",
+                        "Оригиналы первыми",
+                    ]
+                    .into_iter()
+                    .enumerate()
                     {
                         ui.selectable_value(&mut self.extra.sort, i, s);
                     }
                 });
+            if self
+                .icons
+                .button(
+                    ui,
+                    "crosshair",
+                    "Из первой версии",
+                    16.,
+                    self.extra.category == Some(Category::Original),
+                    false,
+                )
+                .clicked()
+            {
+                self.extra.category = if self.extra.category == Some(Category::Original) {
+                    None
+                } else {
+                    Some(Category::Original)
+                };
+            }
         });
         ui.horizontal_wrapped(|ui| {
             if self

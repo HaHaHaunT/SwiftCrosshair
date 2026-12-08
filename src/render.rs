@@ -190,8 +190,20 @@ pub fn render_element(original: &Element) -> Frame {
                 g.color[3] as f32 / 255.
             ));
         }
+        // Odd pixel strokes belong on pixel centres, even strokes on edges.
+        // In particular a 1px dot must not fall between all four sample centres.
+        let origin = if g.crisp && (g.thickness * g.size / 64.).round() as i32 % 2 != 0 {
+            512.5
+        } else {
+            512.
+        };
         let svg = format!(
-            "<svg xmlns='http://www.w3.org/2000/svg' width='1024' height='1024'><g transform='translate(512 512) rotate({}) scale({})' opacity='{}'>{body}</g></svg>",
+            "<svg xmlns='http://www.w3.org/2000/svg' width='1024' height='1024'><g shape-rendering='{}' transform='translate({origin} {origin}) rotate({}) scale({})' opacity='{}'>{body}</g></svg>",
+            if g.crisp {
+                "crispEdges"
+            } else {
+                "geometricPrecision"
+            },
             p.rotation,
             g.size / 64.,
             p.opacity

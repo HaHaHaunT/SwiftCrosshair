@@ -62,6 +62,11 @@ pub struct Geometry {
     pub outline_width: f32,
     pub dot: bool,
     pub arms: [bool; 4],
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub crisp: bool,
+}
+fn is_false(value: &bool) -> bool {
+    !value
 }
 impl Default for Geometry {
     fn default() -> Self {
@@ -77,6 +82,7 @@ impl Default for Geometry {
             outline_width: 1.,
             dot: false,
             arms: [true; 4],
+            crisp: false,
         }
     }
 }
@@ -214,6 +220,7 @@ impl Default for Layer {
 }
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Category {
+    Original,
     Minimal,
     Dots,
     Classic,
@@ -227,7 +234,8 @@ pub enum Category {
     User,
 }
 impl Category {
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 11] = [
+        Self::Original,
         Self::Minimal,
         Self::Dots,
         Self::Classic,
@@ -241,6 +249,7 @@ impl Category {
     ];
     pub fn label(self) -> &'static str {
         match self {
+            Self::Original => "Из первой версии",
             Self::Minimal => "Минималистичные",
             Self::Dots => "Точки",
             Self::Classic => "Классические",
@@ -433,6 +442,8 @@ pub struct Palette {
 #[serde(default)]
 pub struct Config {
     pub version: u32,
+    #[serde(default)]
+    pub library_revision: u32,
     pub profiles: Vec<Profile>,
     pub active: u64,
     pub enabled: bool,
@@ -454,6 +465,7 @@ impl Default for Config {
         let profiles = crate::library::presets();
         Self {
             version: FORMAT_VERSION,
+            library_revision: crate::library::REVISION,
             profiles,
             active: 10000,
             enabled: false,

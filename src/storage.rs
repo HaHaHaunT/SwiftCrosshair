@@ -24,6 +24,15 @@ impl Store {
         }
         match read_config(&main) {
             Ok(c) => {
+                let revision = fs::read(&main)
+                    .ok()
+                    .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
+                    .and_then(|v| v["library_revision"].as_u64())
+                    .unwrap_or(0);
+                let preset_backup = self.root.join("config-before-presets-v2.json");
+                if revision < crate::library::REVISION as u64 && !preset_backup.exists() {
+                    let _ = fs::copy(&main, preset_backup);
+                }
                 if fs::read(&main)
                     .ok()
                     .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
@@ -122,13 +131,7 @@ pub fn decode_config(b: &[u8]) -> Result<Config, String> {
     if c.profiles.iter().map(Profile::pixel_bytes).sum::<usize>() > 16 * 1024 * 1024 {
         return Err("Конфигурация превышает лимит пиксельных данных".into());
     }
-    if old {
-        for p in crate::library::presets() {
-            if !c.profiles.iter().any(|q| q.id == p.id) {
-                c.profiles.push(p);
-            }
-        }
-    }
+    crate::library::upgrade(&mut c);
     Ok(c)
 }
 fn migrate_profile(v: &mut serde_json::Value) -> Result<(), String> {
@@ -345,12 +348,20 @@ mod tests {
             c.monitor,
             crate::model::MonitorMode::Device("DISPLAY2".into())
         );
-        assert_eq!(c.profiles.iter().filter(|p| p.builtin).count(), 72);
+        assert_eq!(c.profiles.iter().filter(|p| p.builtin).count(), 64);
         let saved = serde_json::to_vec(&c).unwrap();
         assert_eq!(decode_config(&saved).unwrap(), c);
     }
     #[test]
     fn rejects_tampering_and_unsafe_shapes() {
+        let legacy: Bundle = serde_json::from_slice(include_bytes!(
+            "../docs/fixtures/profile-v2-before-crisp.swiftcrosshair"
+        ))
+        .unwrap();
+        assert!(
+            check_bundle(legacy).is_ok(),
+            "0.2.0 checksum must remain compatible with absent crisp field"
+        );
         let p = Profile::default();
         let mut b = bundle(&p).unwrap();
         b.profile.name.push('!');
