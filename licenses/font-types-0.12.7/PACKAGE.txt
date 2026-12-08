@@ -1,0 +1,5 @@
+Package: font-types
+Version: 0.12.7
+License: MIT OR Apache-2.0
+Authors: 
+Source: https://github.com/googlefonts/fontations

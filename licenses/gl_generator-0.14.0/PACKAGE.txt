@@ -1,0 +1,5 @@
+Package: gl_generator
+Version: 0.14.0
+License: Apache-2.0
+Authors: Brendan Zabarauskas <bjzaba@yahoo.com.au>, Corey Richardson, Arseny Kapoulkine
+Source: https://github.com/brendanzab/gl-rs/

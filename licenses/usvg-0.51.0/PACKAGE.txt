@@ -1,0 +1,5 @@
+Package: usvg
+Version: 0.51.0
+License: Apache-2.0 OR MIT
+Authors: 
+Source: https://github.com/linebender/resvg

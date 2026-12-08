@@ -1,0 +1,5 @@
+Package: yoke-derive
+Version: 0.8.4
+License: Unicode-3.0
+Authors: Manish Goregaokar <manishsmail@gmail.com>
+Source: https://github.com/unicode-org/icu4x

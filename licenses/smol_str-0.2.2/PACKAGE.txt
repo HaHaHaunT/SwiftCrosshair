@@ -1,0 +1,5 @@
+Package: smol_str
+Version: 0.2.2
+License: MIT OR Apache-2.0
+Authors: Aleksey Kladov <aleksey.kladov@gmail.com>
+Source: https://github.com/rust-analyzer/smol_str

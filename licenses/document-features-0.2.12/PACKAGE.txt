@@ -1,0 +1,5 @@
+Package: document-features
+Version: 0.2.12
+License: MIT OR Apache-2.0
+Authors: Slint Developers <info@slint.dev>
+Source: https://github.com/slint-ui/document-features

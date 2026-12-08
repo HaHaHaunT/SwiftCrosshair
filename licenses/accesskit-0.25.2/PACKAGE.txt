@@ -1,0 +1,5 @@
+Package: accesskit
+Version: 0.25.2
+License: MIT OR Apache-2.0
+Authors: The AccessKit contributors
+Source: https://github.com/AccessKit/accesskit

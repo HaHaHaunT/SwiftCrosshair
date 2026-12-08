@@ -1,0 +1,5 @@
+Package: xml-rs
+Version: 0.8.29
+License: MIT
+Authors: Vladimir Matveev <vmatveev@citrine.cc>
+Source: https://github.com/kornelski/xml-rs

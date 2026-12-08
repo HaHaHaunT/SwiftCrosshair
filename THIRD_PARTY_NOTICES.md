@@ -1,0 +1,152 @@
+# Third-party notices
+
+Lucide Icons 0.468.0 — ISC, with Feather MIT attribution. Full notices: assets/icons/LICENSE and licenses/Lucide-Feather-MIT.txt. Original SVG: https://github.com/lucide-icons/lucide/tree/0.468.0
+
+The supplied SwiftCrosshair brand belongs to its respective owner. It is not a Lucide icon.
+
+- accesskit 0.25.2 — MIT OR Apache-2.0. Source: https://github.com/AccessKit/accesskit. Notices: licenses/accesskit-0.25.2/
+- adler2 2.0.1 — 0BSD OR MIT OR Apache-2.0. Source: https://github.com/oyvindln/adler2. Notices: licenses/adler2-2.0.1/
+- ahash 0.8.16 — MIT OR Apache-2.0. Source: https://github.com/tkaitchuck/ahash. Notices: licenses/ahash-0.8.16/
+- arrayref 0.3.9 — BSD-2-Clause. Source: https://github.com/droundy/arrayref. Notices: licenses/arrayref-0.3.9/
+- arrayvec 0.7.9 — MIT OR Apache-2.0. Source: https://github.com/bluss/arrayvec. Notices: licenses/arrayvec-0.7.9/
+- autocfg 1.5.1 — Apache-2.0 OR MIT. Source: https://github.com/cuviper/autocfg. Notices: licenses/autocfg-1.5.1/
+- bitflags 2.13.2 — MIT OR Apache-2.0. Source: https://github.com/bitflags/bitflags. Notices: licenses/bitflags-2.13.2/
+- bytemuck 1.25.2 — Zlib OR Apache-2.0 OR MIT. Source: https://github.com/Lokathor/bytemuck. Notices: licenses/bytemuck-1.25.2/
+- bytemuck_derive 1.12.1 — Zlib OR Apache-2.0 OR MIT. Source: https://github.com/Lokathor/bytemuck. Notices: licenses/bytemuck_derive-1.12.1/
+- byteorder-lite 0.1.0 — Unlicense OR MIT. Source: https://github.com/image-rs/byteorder-lite. Notices: licenses/byteorder-lite-0.1.0/
+- cfg_aliases 0.2.2 — MIT. Source: https://github.com/katharostech/cfg_aliases. Notices: licenses/cfg_aliases-0.2.2/
+- cfg-if 1.0.5 — MIT OR Apache-2.0. Source: https://github.com/rust-lang/cfg-if. Notices: licenses/cfg-if-1.0.5/
+- color 0.3.3 — Apache-2.0 OR MIT. Source: https://github.com/linebender/color. Notices: licenses/color-0.3.3/
+- crc32fast 1.5.6 — MIT OR Apache-2.0. Source: https://github.com/srijs/rust-crc32fast. Notices: licenses/crc32fast-1.5.6/
+- cursor-icon 1.2.0 — MIT OR Apache-2.0 OR Zlib. Source: https://github.com/rust-windowing/cursor-icon. Notices: licenses/cursor-icon-1.2.0/
+- data-url 0.3.2 — MIT OR Apache-2.0. Source: https://github.com/servo/rust-url. Notices: licenses/data-url-0.3.2/
+- directories 6.0.0 — MIT OR Apache-2.0. Source: https://github.com/soc/directories-rs. Notices: licenses/directories-6.0.0/
+- dirs-sys 0.5.0 — MIT OR Apache-2.0. Source: https://github.com/dirs-dev/dirs-sys-rs. Notices: licenses/dirs-sys-0.5.0/
+- document-features 0.2.12 — MIT OR Apache-2.0. Source: https://github.com/slint-ui/document-features. Notices: licenses/document-features-0.2.12/
+- dpi 0.1.2 — Apache-2.0 AND MIT. Source: https://github.com/rust-windowing/winit. Notices: licenses/dpi-0.1.2/
+- ecolor 0.38.0 — MIT OR Apache-2.0. Source: https://github.com/emilk/egui. Notices: licenses/ecolor-0.38.0/
+- eframe 0.38.0 — MIT OR Apache-2.0. Source: https://github.com/emilk/egui/tree/main/crates/eframe. Notices: licenses/eframe-0.38.0/
+- egui 0.38.0 — MIT OR Apache-2.0. Source: https://github.com/emilk/egui. Notices: licenses/egui-0.38.0/
+- egui_glow 0.38.0 — MIT OR Apache-2.0. Source: https://github.com/emilk/egui/tree/main/crates/egui_glow. Notices: licenses/egui_glow-0.38.0/
+- egui-winit 0.38.0 — MIT OR Apache-2.0. Source: https://github.com/emilk/egui/tree/main/crates/egui-winit. Notices: licenses/egui-winit-0.38.0/
+- either 1.19.0 — MIT OR Apache-2.0. Source: https://github.com/rayon-rs/either. Notices: licenses/either-1.19.0/
+- emath 0.38.0 — MIT OR Apache-2.0. Source: https://github.com/emilk/egui/tree/main/crates/emath. Notices: licenses/emath-0.38.0/
+- epaint 0.38.0 — MIT OR Apache-2.0. Source: https://github.com/emilk/egui/tree/main/crates/epaint. Notices: licenses/epaint-0.38.0/
+- epaint_default_fonts 0.38.0 — (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0. Source: https://github.com/emilk/egui/tree/main/crates/epaint_default_fonts. Notices: licenses/epaint_default_fonts-0.38.0/
+- equivalent 1.0.3 — Apache-2.0 OR MIT. Source: https://github.com/indexmap-rs/equivalent. Notices: licenses/equivalent-1.0.3/
+- euclid 0.22.14 — MIT OR Apache-2.0. Source: https://github.com/servo/euclid. Notices: licenses/euclid-0.22.14/
+- fdeflate 0.3.7 — MIT OR Apache-2.0. Source: https://github.com/image-rs/fdeflate. Notices: licenses/fdeflate-0.3.7/
+- fearless_simd 1.3.0 — Apache-2.0 OR MIT. Source: https://github.com/linebender/fearless_simd. Notices: licenses/fearless_simd-1.3.0/
+- fearless_simd_macros 0.1.0 — Apache-2.0 OR MIT. Source: https://github.com/linebender/fearless_simd. Notices: licenses/fearless_simd_macros-0.1.0/
+- filtra 0.1.1 — Apache-2.0 OR MIT. Source: https://github.com/LaurenzV/filtra. Notices: licenses/filtra-0.1.1/
+- filtra_core 0.1.1 — Apache-2.0 OR MIT. Source: https://github.com/LaurenzV/filtra. Notices: licenses/filtra_core-0.1.1/
+- filtra_kernels 0.1.1 — Apache-2.0 OR MIT. Source: https://github.com/LaurenzV/filtra. Notices: licenses/filtra_kernels-0.1.1/
+- filtra_types 0.1.1 — Apache-2.0 OR MIT. Source: https://github.com/LaurenzV/filtra. Notices: licenses/filtra_types-0.1.1/
+- flate2 1.1.11 — MIT OR Apache-2.0. Source: https://github.com/rust-lang/flate2-rs. Notices: licenses/flate2-1.1.11/
+- float-cmp 0.9.0 — MIT. Source: https://github.com/mikedilger/float-cmp. Notices: licenses/float-cmp-0.9.0/
+- foldhash 0.2.0 — Zlib. Source: https://github.com/orlp/foldhash. Notices: licenses/foldhash-0.2.0/
+- font-types 0.12.7 — MIT OR Apache-2.0. Source: https://github.com/googlefonts/fontations. Notices: licenses/font-types-0.12.7/
+- gl_generator 0.14.0 — Apache-2.0. Source: https://github.com/brendanzab/gl-rs/. Notices: licenses/gl_generator-0.14.0/
+- glifo 0.5.0 — Apache-2.0 OR MIT. Source: https://github.com/linebender/vello. Notices: licenses/glifo-0.5.0/
+- glow 0.17.0 — MIT OR Apache-2.0 OR Zlib. Source: https://github.com/grovesNL/glow. Notices: licenses/glow-0.17.0/
+- glutin 0.32.3 — Apache-2.0. Source: https://github.com/rust-windowing/glutin. Notices: licenses/glutin-0.32.3/
+- glutin_egl_sys 0.7.1 — Apache-2.0. Source: https://github.com/rust-windowing/glutin. Notices: licenses/glutin_egl_sys-0.7.1/
+- glutin_wgl_sys 0.6.1 — Apache-2.0. Source: https://github.com/rust-windowing/glutin. Notices: licenses/glutin_wgl_sys-0.6.1/
+- glutin-winit 0.5.0 — MIT. Source: https://github.com/rust-windowing/glutin. Notices: licenses/glutin-winit-0.5.0/
+- guillotiere 0.7.0 — MIT/Apache-2.0. Source: https://github.com/nical/guillotiere. Notices: licenses/guillotiere-0.7.0/
+- harfrust 0.15.0 — MIT. Source: https://github.com/harfbuzz/harfrust. Notices: licenses/harfrust-0.15.0/
+- hashbrown 0.17.2 — MIT OR Apache-2.0. Source: https://github.com/rust-lang/hashbrown. Notices: licenses/hashbrown-0.17.2/
+- image 0.25.10 — MIT OR Apache-2.0. Source: https://github.com/image-rs/image. Notices: licenses/image-0.25.10/
+- imagesize 0.15.0 — MIT. Source: https://github.com/Roughsketch/imagesize. Notices: licenses/imagesize-0.15.0/
+- indexmap 2.14.2 — Apache-2.0 OR MIT. Source: https://github.com/indexmap-rs/indexmap. Notices: licenses/indexmap-2.14.2/
+- itertools 0.15.0 — MIT OR Apache-2.0. Source: https://github.com/rust-itertools/itertools. Notices: licenses/itertools-0.15.0/
+- itoa 1.0.19 — MIT OR Apache-2.0. Source: https://github.com/dtolnay/itoa. Notices: licenses/itoa-1.0.19/
+- khronos_api 3.1.0 — Apache-2.0. Source: https://github.com/brendanzab/gl-rs/. Notices: licenses/khronos_api-3.1.0/
+- kurbo 0.13.1 — Apache-2.0 OR MIT. Source: https://github.com/linebender/kurbo. Notices: licenses/kurbo-0.13.1/
+- libloading 0.8.9 — ISC. Source: https://github.com/nagisa/rust_libloading/. Notices: licenses/libloading-0.8.9/
+- linebender_resource_handle 0.1.1 — Apache-2.0 OR MIT. Source: https://github.com/linebender/raw_resource_handle. Notices: licenses/linebender_resource_handle-0.1.1/
+- litrs 1.1.0 — MIT OR Apache-2.0. Source: https://github.com/LukasKalbertodt/litrs. Notices: licenses/litrs-1.1.0/
+- lock_api 0.4.14 — MIT OR Apache-2.0. Source: https://github.com/Amanieu/parking_lot. Notices: licenses/lock_api-0.4.14/
+- log 0.4.35 — MIT OR Apache-2.0. Source: https://github.com/rust-lang/log. Notices: licenses/log-0.4.35/
+- memchr 2.8.4 — Unlicense OR MIT. Source: https://github.com/BurntSushi/memchr. Notices: licenses/memchr-2.8.4/
+- miniz_oxide 0.8.9 — MIT OR Zlib OR Apache-2.0. Source: https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide. Notices: licenses/miniz_oxide-0.8.9/
+- miniz_oxide 0.9.1 — MIT OR Zlib OR Apache-2.0. Source: https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide. Notices: licenses/miniz_oxide-0.9.1/
+- moxcms 0.8.1 — BSD-3-Clause OR Apache-2.0. Source: https://github.com/awxkee/moxcms.git. Notices: licenses/moxcms-0.8.1/
+- nohash-hasher 0.2.0 — Apache-2.0 OR MIT. Source: https://github.com/paritytech/nohash-hasher. Notices: licenses/nohash-hasher-0.2.0/
+- num-traits 0.2.19 — MIT OR Apache-2.0. Source: https://github.com/rust-num/num-traits. Notices: licenses/num-traits-0.2.19/
+- once_cell 1.21.4 — MIT OR Apache-2.0. Source: https://github.com/matklad/once_cell. Notices: licenses/once_cell-1.21.4/
+- option-ext 0.2.0 — MPL-2.0. Source: https://github.com/soc/option-ext.git. Notices: licenses/option-ext-0.2.0/
+- parking_lot 0.12.5 — MIT OR Apache-2.0. Source: https://github.com/Amanieu/parking_lot. Notices: licenses/parking_lot-0.12.5/
+- parking_lot_core 0.9.12 — MIT OR Apache-2.0. Source: https://github.com/Amanieu/parking_lot. Notices: licenses/parking_lot_core-0.9.12/
+- peniko 0.6.1 — Apache-2.0 OR MIT. Source: https://github.com/linebender/peniko. Notices: licenses/peniko-0.6.1/
+- pico-args 0.5.0 — MIT. Source: https://github.com/RazrFalcon/pico-args. Notices: licenses/pico-args-0.5.0/
+- pin-project-lite 0.2.19 — Apache-2.0 OR MIT. Source: https://github.com/taiki-e/pin-project-lite. Notices: licenses/pin-project-lite-0.2.19/
+- png 0.18.1 — MIT OR Apache-2.0. Source: https://github.com/image-rs/image-png. Notices: licenses/png-0.18.1/
+- polycool 0.4.0 — MIT OR Apache-2.0. Source: https://github.com/linebender/kurbo. Notices: licenses/polycool-0.4.0/
+- proc-macro2 1.0.107 — MIT OR Apache-2.0. Source: https://github.com/dtolnay/proc-macro2. Notices: licenses/proc-macro2-1.0.107/
+- profiling 1.0.18 — MIT OR Apache-2.0. Source: https://github.com/aclysma/profiling. Notices: licenses/profiling-1.0.18/
+- pxfm 0.1.30 — BSD-3-Clause OR Apache-2.0. Source: https://github.com/awxkee/pxfm. Notices: licenses/pxfm-0.1.30/
+- quote 1.0.47 — MIT OR Apache-2.0. Source: https://github.com/dtolnay/quote. Notices: licenses/quote-1.0.47/
+- raw-window-handle 0.6.2 — MIT OR Apache-2.0 OR Zlib. Source: https://github.com/rust-windowing/raw-window-handle. Notices: licenses/raw-window-handle-0.6.2/
+- read-fonts 0.46.0 — MIT OR Apache-2.0. Source: https://github.com/googlefonts/fontations. Notices: licenses/read-fonts-0.46.0/
+- resvg 0.51.0 — Apache-2.0 OR MIT. Source: https://github.com/linebender/resvg. Notices: licenses/resvg-0.51.0/
+- rfd 0.18.0 — MIT. Source: https://github.com/PolyMeilex/rfd. Notices: licenses/rfd-0.18.0/
+- rgb 0.8.53 — MIT. Source: https://github.com/kornelski/rust-rgb. Notices: licenses/rgb-0.8.53/
+- roxmltree 0.21.2 — MIT OR Apache-2.0. Source: https://github.com/RazrFalcon/roxmltree. Notices: licenses/roxmltree-0.21.2/
+- scopeguard 1.2.0 — MIT OR Apache-2.0. Source: https://github.com/bluss/scopeguard. Notices: licenses/scopeguard-1.2.0/
+- self_cell 1.3.0 — Apache-2.0 OR GPL-2.0-only. Source: https://github.com/Voultapher/self_cell. Notices: licenses/self_cell-1.3.0/
+- serde 1.0.229 — MIT OR Apache-2.0. Source: https://github.com/serde-rs/serde. Notices: licenses/serde-1.0.229/
+- serde_core 1.0.229 — MIT OR Apache-2.0. Source: https://github.com/serde-rs/serde. Notices: licenses/serde_core-1.0.229/
+- serde_derive 1.0.229 — MIT OR Apache-2.0. Source: https://github.com/serde-rs/serde. Notices: licenses/serde_derive-1.0.229/
+- serde_json 1.0.157 — MIT OR Apache-2.0. Source: https://github.com/serde-rs/json. Notices: licenses/serde_json-1.0.157/
+- serde_spanned 1.1.3 — MIT OR Apache-2.0. Source: https://github.com/toml-rs/toml. Notices: licenses/serde_spanned-1.1.3/
+- simd-adler32 0.3.10 — MIT. Source: https://github.com/mcountryman/simd-adler32. Notices: licenses/simd-adler32-0.3.10/
+- simplecss 0.2.2 — Apache-2.0 OR MIT. Source: https://github.com/linebender/simplecss. Notices: licenses/simplecss-0.2.2/
+- siphasher 1.0.4 — MIT OR Apache-2.0. Source: https://github.com/jedisct1/rust-siphash. Notices: licenses/siphasher-1.0.4/
+- skrifa 0.49.0 — MIT OR Apache-2.0. Source: https://github.com/googlefonts/fontations. Notices: licenses/skrifa-0.49.0/
+- smallvec 1.16.6 — MIT OR Apache-2.0. Source: https://github.com/smallvec/smallvec. Notices: licenses/smallvec-1.16.6/
+- smol_str 0.2.2 — MIT OR Apache-2.0. Source: https://github.com/rust-analyzer/smol_str. Notices: licenses/smol_str-0.2.2/
+- stable_deref_trait 1.2.1 — MIT OR Apache-2.0. Source: https://github.com/storyyeller/stable_deref_trait. Notices: licenses/stable_deref_trait-1.2.1/
+- static_assertions 1.1.0 — MIT OR Apache-2.0. Source: https://github.com/nvzqz/static-assertions-rs. Notices: licenses/static_assertions-1.1.0/
+- strict-num 0.1.1 — MIT. Source: https://github.com/RazrFalcon/strict-num. Notices: licenses/strict-num-0.1.1/
+- svgtypes 0.16.2 — Apache-2.0 OR MIT. Source: https://github.com/linebender/svgtypes. Notices: licenses/svgtypes-0.16.2/
+- syn 3.0.10 — MIT OR Apache-2.0. Source: https://github.com/dtolnay/syn. Notices: licenses/syn-3.0.10/
+- synstructure 0.14.0 — MIT. Source: https://github.com/mystor/synstructure. Notices: licenses/synstructure-0.14.0/
+- thiserror 2.0.21 — MIT OR Apache-2.0. Source: https://github.com/dtolnay/thiserror. Notices: licenses/thiserror-2.0.21/
+- thiserror-impl 2.0.21 — MIT OR Apache-2.0. Source: https://github.com/dtolnay/thiserror. Notices: licenses/thiserror-impl-2.0.21/
+- tiny-skia 0.12.0 — BSD-3-Clause. Source: https://github.com/linebender/tiny-skia. Notices: licenses/tiny-skia-0.12.0/
+- tiny-skia-path 0.12.0 — BSD-3-Clause. Source: https://github.com/linebender/tiny-skia/tree/master/path. Notices: licenses/tiny-skia-path-0.12.0/
+- toml 1.2.3+spec-1.1.0 — MIT OR Apache-2.0. Source: https://github.com/toml-rs/toml. Notices: licenses/toml-1.2.3+spec-1.1.0/
+- toml_datetime 1.1.3+spec-1.1.0 — MIT OR Apache-2.0. Source: https://github.com/toml-rs/toml. Notices: licenses/toml_datetime-1.1.3+spec-1.1.0/
+- toml_parser 1.1.7+spec-1.1.0 — MIT OR Apache-2.0. Source: https://github.com/toml-rs/toml. Notices: licenses/toml_parser-1.1.7+spec-1.1.0/
+- toml_writer 1.2.0+spec-1.1.0 — MIT OR Apache-2.0. Source: https://github.com/toml-rs/toml. Notices: licenses/toml_writer-1.2.0+spec-1.1.0/
+- tracing 0.1.44 — MIT. Source: https://github.com/tokio-rs/tracing. Notices: licenses/tracing-0.1.44/
+- tracing-core 0.1.36 — MIT. Source: https://github.com/tokio-rs/tracing. Notices: licenses/tracing-core-0.1.36/
+- unicode-general-category 1.1.0 — Apache-2.0. Source: https://github.com/yeslogic/unicode-general-category. Notices: licenses/unicode-general-category-1.1.0/
+- unicode-ident 1.0.27 — (MIT OR Apache-2.0) AND Unicode-3.0. Source: https://github.com/dtolnay/unicode-ident. Notices: licenses/unicode-ident-1.0.27/
+- unicode-properties 0.1.5 — (MIT OR Apache-2.0) AND Unicode-3.0. Source: https://github.com/unicode-rs/unicode-properties. Notices: licenses/unicode-properties-0.1.5/
+- unicode-segmentation 1.13.3 — MIT OR Apache-2.0. Source: https://github.com/unicode-rs/unicode-segmentation. Notices: licenses/unicode-segmentation-1.13.3/
+- usvg 0.51.0 — Apache-2.0 OR MIT. Source: https://github.com/linebender/resvg. Notices: licenses/usvg-0.51.0/
+- uuid 1.29.3 — Apache-2.0 OR MIT. Source: https://github.com/uuid-rs/uuid. Notices: licenses/uuid-1.29.3/
+- vello_common 0.4.0 — Apache-2.0 OR MIT. Source: https://github.com/linebender/vello. Notices: licenses/vello_common-0.4.0/
+- vello_cpu 0.4.0 — Apache-2.0 OR MIT. Source: https://github.com/linebender/vello. Notices: licenses/vello_cpu-0.4.0/
+- version_check 0.9.5 — MIT/Apache-2.0. Source: https://github.com/SergioBenitez/version_check. Notices: licenses/version_check-0.9.5/
+- web-time 1.1.0 — MIT OR Apache-2.0. Source: https://github.com/daxpedda/web-time. Notices: licenses/web-time-1.1.0/
+- windows_x86_64_gnu 0.52.6 — MIT OR Apache-2.0. Source: https://github.com/microsoft/windows-rs. Notices: licenses/windows_x86_64_gnu-0.52.6/
+- windows-link 0.101.0 — MIT OR Apache-2.0. Source: https://github.com/microsoft/windows-rs. Notices: licenses/windows-link-0.101.0/
+- windows-link 0.2.1 — MIT OR Apache-2.0. Source: https://github.com/microsoft/windows-rs. Notices: licenses/windows-link-0.2.1/
+- windows-sys 0.101.0 — MIT OR Apache-2.0. Source: https://github.com/microsoft/windows-rs. Notices: licenses/windows-sys-0.101.0/
+- windows-sys 0.52.0 — MIT OR Apache-2.0. Source: https://github.com/microsoft/windows-rs. Notices: licenses/windows-sys-0.52.0/
+- windows-sys 0.61.2 — MIT OR Apache-2.0. Source: https://github.com/microsoft/windows-rs. Notices: licenses/windows-sys-0.61.2/
+- windows-targets 0.52.6 — MIT OR Apache-2.0. Source: https://github.com/microsoft/windows-rs. Notices: licenses/windows-targets-0.52.6/
+- winit 0.30.13 — Apache-2.0. Source: https://github.com/rust-windowing/winit. Notices: licenses/winit-0.30.13/
+- winnow 1.0.5 — MIT. Source: https://github.com/winnow-rs/winnow. Notices: licenses/winnow-1.0.5/
+- winresource 0.1.34 — MIT. Source: https://github.com/BenjaminRi/winresource. Notices: licenses/winresource-0.1.34/
+- xml-rs 0.8.29 — MIT. Source: https://github.com/kornelski/xml-rs. Notices: licenses/xml-rs-0.8.29/
+- yoke 0.8.4 — Unicode-3.0. Source: https://github.com/unicode-org/icu4x. Notices: licenses/yoke-0.8.4/
+- yoke-derive 0.8.4 — Unicode-3.0. Source: https://github.com/unicode-org/icu4x. Notices: licenses/yoke-derive-0.8.4/
+- zerocopy 0.8.66 — BSD-2-Clause OR Apache-2.0 OR MIT. Source: https://github.com/google/zerocopy. Notices: licenses/zerocopy-0.8.66/
+- zerofrom 0.1.8 — Unicode-3.0. Source: https://github.com/unicode-org/icu4x. Notices: licenses/zerofrom-0.1.8/
+- zerofrom-derive 0.1.8 — Unicode-3.0. Source: https://github.com/unicode-org/icu4x. Notices: licenses/zerofrom-derive-0.1.8/
+- zlib-rs 0.6.9 — Zlib. Source: https://github.com/trifectatechfoundation/zlib-rs. Notices: licenses/zlib-rs-0.6.9/
+- zmij 1.0.23 — MIT. Source: https://github.com/dtolnay/zmij. Notices: licenses/zmij-1.0.23/

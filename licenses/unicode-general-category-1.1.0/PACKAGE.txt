@@ -1,0 +1,5 @@
+Package: unicode-general-category
+Version: 1.1.0
+License: Apache-2.0
+Authors: YesLogic Pty. Ltd. <info@yeslogic.com>
+Source: https://github.com/yeslogic/unicode-general-category

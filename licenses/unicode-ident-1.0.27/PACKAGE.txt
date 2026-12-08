@@ -1,0 +1,5 @@
+Package: unicode-ident
+Version: 1.0.27
+License: (MIT OR Apache-2.0) AND Unicode-3.0
+Authors: David Tolnay <dtolnay@gmail.com>
+Source: https://github.com/dtolnay/unicode-ident

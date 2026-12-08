@@ -1,0 +1,5 @@
+Package: glifo
+Version: 0.5.0
+License: Apache-2.0 OR MIT
+Authors: 
+Source: https://github.com/linebender/vello

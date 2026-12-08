@@ -1,0 +1,5 @@
+Package: pin-project-lite
+Version: 0.2.19
+License: Apache-2.0 OR MIT
+Authors: 
+Source: https://github.com/taiki-e/pin-project-lite

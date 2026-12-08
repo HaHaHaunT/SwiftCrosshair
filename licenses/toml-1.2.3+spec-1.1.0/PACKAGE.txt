@@ -1,0 +1,5 @@
+Package: toml
+Version: 1.2.3+spec-1.1.0
+License: MIT OR Apache-2.0
+Authors: 
+Source: https://github.com/toml-rs/toml

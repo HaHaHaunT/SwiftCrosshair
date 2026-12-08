@@ -1,0 +1,5 @@
+Package: web-time
+Version: 1.1.0
+License: MIT OR Apache-2.0
+Authors: 
+Source: https://github.com/daxpedda/web-time

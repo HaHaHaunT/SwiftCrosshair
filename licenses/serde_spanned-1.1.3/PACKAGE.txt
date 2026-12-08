@@ -1,0 +1,5 @@
+Package: serde_spanned
+Version: 1.1.3
+License: MIT OR Apache-2.0
+Authors: 
+Source: https://github.com/toml-rs/toml

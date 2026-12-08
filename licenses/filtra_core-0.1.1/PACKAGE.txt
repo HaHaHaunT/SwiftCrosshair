@@ -1,0 +1,5 @@
+Package: filtra_core
+Version: 0.1.1
+License: Apache-2.0 OR MIT
+Authors: 
+Source: https://github.com/LaurenzV/filtra

@@ -1,0 +1,5 @@
+Package: scopeguard
+Version: 1.2.0
+License: MIT OR Apache-2.0
+Authors: bluss
+Source: https://github.com/bluss/scopeguard

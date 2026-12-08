@@ -1,0 +1,5 @@
+Package: once_cell
+Version: 1.21.4
+License: MIT OR Apache-2.0
+Authors: Aleksey Kladov <aleksey.kladov@gmail.com>
+Source: https://github.com/matklad/once_cell

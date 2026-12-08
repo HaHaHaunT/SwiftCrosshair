@@ -1,0 +1,5 @@
+Package: float-cmp
+Version: 0.9.0
+License: MIT
+Authors: Mike Dilger <mike@mikedilger.com>
+Source: https://github.com/mikedilger/float-cmp

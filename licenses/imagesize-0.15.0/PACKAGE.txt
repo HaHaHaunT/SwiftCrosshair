@@ -1,0 +1,5 @@
+Package: imagesize
+Version: 0.15.0
+License: MIT
+Authors: Maid Dog <maiddogsrl@gmail.com>
+Source: https://github.com/Roughsketch/imagesize

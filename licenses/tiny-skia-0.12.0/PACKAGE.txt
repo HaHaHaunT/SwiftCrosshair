@@ -1,0 +1,5 @@
+Package: tiny-skia
+Version: 0.12.0
+License: BSD-3-Clause
+Authors: Yevhenii Reizner <razrfalcon@gmail.com>
+Source: https://github.com/linebender/tiny-skia

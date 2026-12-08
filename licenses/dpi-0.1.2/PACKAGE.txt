@@ -1,0 +1,5 @@
+Package: dpi
+Version: 0.1.2
+License: Apache-2.0 AND MIT
+Authors: 
+Source: https://github.com/rust-windowing/winit

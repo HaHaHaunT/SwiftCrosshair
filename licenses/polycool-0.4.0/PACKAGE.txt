@@ -1,0 +1,5 @@
+Package: polycool
+Version: 0.4.0
+License: MIT OR Apache-2.0
+Authors: 
+Source: https://github.com/linebender/kurbo

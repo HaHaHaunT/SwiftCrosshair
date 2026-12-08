@@ -1,0 +1,5 @@
+Package: glow
+Version: 0.17.0
+License: MIT OR Apache-2.0 OR Zlib
+Authors: Joshua Groves <josh@joshgroves.com>, Dzmitry Malyshau <kvarkus@gmail.com>
+Source: https://github.com/grovesNL/glow

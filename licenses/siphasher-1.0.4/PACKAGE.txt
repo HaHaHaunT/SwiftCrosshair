@@ -1,0 +1,5 @@
+Package: siphasher
+Version: 1.0.4
+License: MIT OR Apache-2.0
+Authors: Frank Denis <github@pureftpd.org>
+Source: https://github.com/jedisct1/rust-siphash

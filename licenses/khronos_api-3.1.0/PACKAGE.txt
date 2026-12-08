@@ -1,0 +1,5 @@
+Package: khronos_api
+Version: 3.1.0
+License: Apache-2.0
+Authors: Brendan Zabarauskas <bjzaba@yahoo.com.au>, Corey Richardson, Arseny Kapoulkine, Pierre Krieger <pierre.krieger1708@gmail.com>
+Source: https://github.com/brendanzab/gl-rs/

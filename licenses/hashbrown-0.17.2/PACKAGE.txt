@@ -1,0 +1,5 @@
+Package: hashbrown
+Version: 0.17.2
+License: MIT OR Apache-2.0
+Authors: 
+Source: https://github.com/rust-lang/hashbrown

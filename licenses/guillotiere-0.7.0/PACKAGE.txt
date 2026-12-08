@@ -1,0 +1,5 @@
+Package: guillotiere
+Version: 0.7.0
+License: MIT/Apache-2.0
+Authors: Nicolas Silva <nical@fastmail.com>
+Source: https://github.com/nical/guillotiere

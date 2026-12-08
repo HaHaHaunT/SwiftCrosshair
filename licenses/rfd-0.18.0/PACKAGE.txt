@@ -1,0 +1,5 @@
+Package: rfd
+Version: 0.18.0
+License: MIT
+Authors: Poly <marynczak.bartlomiej@gmail.com>
+Source: https://github.com/PolyMeilex/rfd

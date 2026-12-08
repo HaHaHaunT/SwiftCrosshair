@@ -1,0 +1,5 @@
+Package: indexmap
+Version: 2.14.2
+License: Apache-2.0 OR MIT
+Authors: 
+Source: https://github.com/indexmap-rs/indexmap

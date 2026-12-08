@@ -1,0 +1,29 @@
+param([switch]$Verify,[switch]$DesktopTests)
+$ErrorActionPreference = 'Stop'
+$root = Split-Path $PSScriptRoot -Parent
+$cargoBin = Join-Path $env:USERPROFILE '.cargo/bin'
+if(Test-Path $cargoBin) { $env:PATH = "$cargoBin;$env:PATH" }
+$llvm = Get-ChildItem (Join-Path $root '.tools') -Directory -Filter 'llvm-mingw-*-ucrt-x86_64' -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -First 1
+if($llvm) {
+    $env:PATH = "$($llvm.FullName)/bin;$env:PATH"
+    $env:RUSTUP_TOOLCHAIN = 'stable-x86_64-pc-windows-gnu'
+}
+Push-Location $root
+try {
+    if($Verify) {
+        cargo fmt --check; if($LASTEXITCODE -ne 0) { throw 'fmt failed' }
+        cargo clippy --locked --all-targets -- -D warnings; if($LASTEXITCODE -ne 0) { throw 'clippy failed' }
+        cargo test --locked; if($LASTEXITCODE -ne 0) { throw 'tests failed' }
+    }
+    if($DesktopTests) { cargo test --locked windows_overlay_contract -- --ignored --test-threads=1; if($LASTEXITCODE -ne 0) { throw 'desktop test failed' } }
+    & (Join-Path $PSScriptRoot 'collect-licenses.ps1')
+    cargo build --locked --release; if($LASTEXITCODE -ne 0) { throw 'release build failed' }
+    $dist = Join-Path $root 'dist/SwiftCrosshair'
+    New-Item -ItemType Directory -Force $dist,(Join-Path $dist 'assets/icons') | Out-Null
+    Copy-Item (Join-Path $root 'target/release/swiftcrosshair.exe') (Join-Path $dist 'SwiftCrosshair.exe') -Force
+    foreach($name in @('README.md','THIRD_PARTY_NOTICES.md','LICENSE')) { if(Test-Path (Join-Path $root $name)) { Copy-Item (Join-Path $root $name) $dist -Force } }
+    Copy-Item (Join-Path $root 'licenses') $dist -Recurse -Force
+    Copy-Item (Join-Path $root 'docs') $dist -Recurse -Force
+    Copy-Item (Join-Path $root 'assets/icons/LICENSE') (Join-Path $dist 'assets/icons/LICENSE') -Force
+    Write-Output "Ready: $dist/SwiftCrosshair.exe"
+} finally { Pop-Location }

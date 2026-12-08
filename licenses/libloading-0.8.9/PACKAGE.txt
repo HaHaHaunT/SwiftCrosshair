@@ -1,0 +1,5 @@
+Package: libloading
+Version: 0.8.9
+License: ISC
+Authors: Simonas Kazlauskas <libloading@kazlauskas.me>
+Source: https://github.com/nagisa/rust_libloading/

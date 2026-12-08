@@ -1,0 +1,5 @@
+Package: version_check
+Version: 0.9.5
+License: MIT/Apache-2.0
+Authors: Sergio Benitez <sb@sergio.bz>
+Source: https://github.com/SergioBenitez/version_check

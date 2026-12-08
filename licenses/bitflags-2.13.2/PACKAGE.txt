@@ -1,0 +1,5 @@
+Package: bitflags
+Version: 2.13.2
+License: MIT OR Apache-2.0
+Authors: The Rust Project Developers
+Source: https://github.com/bitflags/bitflags

@@ -1,0 +1,5 @@
+Package: glutin-winit
+Version: 0.5.0
+License: MIT
+Authors: Kirill Chibisov <contact@kchibisov.com>
+Source: https://github.com/rust-windowing/glutin

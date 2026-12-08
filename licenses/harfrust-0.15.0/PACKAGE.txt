@@ -1,0 +1,5 @@
+Package: harfrust
+Version: 0.15.0
+License: MIT
+Authors: 
+Source: https://github.com/harfbuzz/harfrust

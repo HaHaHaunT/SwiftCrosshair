@@ -1,0 +1,5 @@
+Package: static_assertions
+Version: 1.1.0
+License: MIT OR Apache-2.0
+Authors: Nikolai Vazquez
+Source: https://github.com/nvzqz/static-assertions-rs

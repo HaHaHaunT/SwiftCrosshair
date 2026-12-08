@@ -1,0 +1,5 @@
+Package: linebender_resource_handle
+Version: 0.1.1
+License: Apache-2.0 OR MIT
+Authors: 
+Source: https://github.com/linebender/raw_resource_handle

@@ -1,0 +1,5 @@
+Package: rgb
+Version: 0.8.53
+License: MIT
+Authors: Kornel Lesiński <kornel@geekhood.net>, James Forster <james.forsterer@gmail.com>
+Source: https://github.com/kornelski/rust-rgb

@@ -1,0 +1,5 @@
+Package: autocfg
+Version: 1.5.1
+License: Apache-2.0 OR MIT
+Authors: Josh Stone <cuviper@gmail.com>
+Source: https://github.com/cuviper/autocfg

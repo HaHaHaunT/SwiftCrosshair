@@ -1,0 +1,5 @@
+Package: foldhash
+Version: 0.2.0
+License: Zlib
+Authors: Orson Peters <orsonpeters@gmail.com>
+Source: https://github.com/orlp/foldhash

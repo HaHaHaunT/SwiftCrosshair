@@ -1,0 +1,5 @@
+Package: bytemuck_derive
+Version: 1.12.1
+License: Zlib OR Apache-2.0 OR MIT
+Authors: Lokathor <zefria@gmail.com>
+Source: https://github.com/Lokathor/bytemuck

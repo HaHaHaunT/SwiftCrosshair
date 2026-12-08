@@ -1,0 +1,5 @@
+Package: windows-sys
+Version: 0.52.0
+License: MIT OR Apache-2.0
+Authors: Microsoft
+Source: https://github.com/microsoft/windows-rs

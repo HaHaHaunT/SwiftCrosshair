@@ -1,0 +1,5 @@
+Package: moxcms
+Version: 0.8.1
+License: BSD-3-Clause OR Apache-2.0
+Authors: Radzivon Bartoshyk
+Source: https://github.com/awxkee/moxcms.git

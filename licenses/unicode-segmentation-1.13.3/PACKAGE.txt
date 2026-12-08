@@ -1,0 +1,5 @@
+Package: unicode-segmentation
+Version: 1.13.3
+License: MIT OR Apache-2.0
+Authors: kwantam <kwantam@gmail.com>, Manish Goregaokar <manishsmail@gmail.com>
+Source: https://github.com/unicode-rs/unicode-segmentation

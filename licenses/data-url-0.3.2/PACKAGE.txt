@@ -1,0 +1,5 @@
+Package: data-url
+Version: 0.3.2
+License: MIT OR Apache-2.0
+Authors: Simon Sapin <simon.sapin@exyr.org>
+Source: https://github.com/servo/rust-url

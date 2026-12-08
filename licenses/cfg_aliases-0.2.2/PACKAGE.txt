@@ -1,0 +1,5 @@
+Package: cfg_aliases
+Version: 0.2.2
+License: MIT
+Authors: Zicklag <zicklag@katharostech.com>
+Source: https://github.com/katharostech/cfg_aliases

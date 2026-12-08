@@ -1,0 +1,5 @@
+Package: kurbo
+Version: 0.13.1
+License: Apache-2.0 OR MIT
+Authors: 
+Source: https://github.com/linebender/kurbo

@@ -1,0 +1,5 @@
+Package: tracing
+Version: 0.1.44
+License: MIT
+Authors: Eliza Weisman <eliza@buoyant.io>, Tokio Contributors <team@tokio.rs>
+Source: https://github.com/tokio-rs/tracing

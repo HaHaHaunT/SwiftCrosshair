@@ -1,0 +1,5 @@
+Package: serde_json
+Version: 1.0.157
+License: MIT OR Apache-2.0
+Authors: 
+Source: https://github.com/serde-rs/json

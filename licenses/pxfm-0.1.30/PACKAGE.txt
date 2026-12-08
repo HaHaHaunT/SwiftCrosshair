@@ -1,0 +1,5 @@
+Package: pxfm
+Version: 0.1.30
+License: BSD-3-Clause OR Apache-2.0
+Authors: Radzivon Bartoshyk
+Source: https://github.com/awxkee/pxfm

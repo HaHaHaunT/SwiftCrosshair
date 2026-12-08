@@ -1,0 +1,5 @@
+Package: litrs
+Version: 1.1.0
+License: MIT OR Apache-2.0
+Authors: Lukas Kalbertodt <lukas.kalbertodt@gmail.com>
+Source: https://github.com/LukasKalbertodt/litrs

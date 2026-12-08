@@ -1,0 +1,5 @@
+Package: adler2
+Version: 2.0.1
+License: 0BSD OR MIT OR Apache-2.0
+Authors: Jonas Schievink <jonasschievink@gmail.com>, oyvindln <oyvindln@users.noreply.github.com>
+Source: https://github.com/oyvindln/adler2

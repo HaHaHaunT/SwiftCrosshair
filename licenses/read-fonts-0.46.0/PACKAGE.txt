@@ -1,0 +1,5 @@
+Package: read-fonts
+Version: 0.46.0
+License: MIT OR Apache-2.0
+Authors: 
+Source: https://github.com/googlefonts/fontations

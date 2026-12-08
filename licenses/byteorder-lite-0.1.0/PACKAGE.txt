@@ -1,0 +1,5 @@
+Package: byteorder-lite
+Version: 0.1.0
+License: Unlicense OR MIT
+Authors: 
+Source: https://github.com/image-rs/byteorder-lite

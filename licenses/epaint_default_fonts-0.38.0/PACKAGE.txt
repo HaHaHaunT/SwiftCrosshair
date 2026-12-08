@@ -1,0 +1,5 @@
+Package: epaint_default_fonts
+Version: 0.38.0
+License: (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0
+Authors: Emil Ernerfeldt <emil.ernerfeldt@gmail.com>
+Source: https://github.com/emilk/egui/tree/main/crates/epaint_default_fonts

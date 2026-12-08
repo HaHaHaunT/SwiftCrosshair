@@ -1,0 +1,5 @@
+Package: glutin_egl_sys
+Version: 0.7.1
+License: Apache-2.0
+Authors: Kirill Chibisov <contact@kchibisov.com>
+Source: https://github.com/rust-windowing/glutin

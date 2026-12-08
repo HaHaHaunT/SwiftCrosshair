@@ -1,0 +1,5 @@
+Package: zlib-rs
+Version: 0.6.9
+License: Zlib
+Authors: 
+Source: https://github.com/trifectatechfoundation/zlib-rs

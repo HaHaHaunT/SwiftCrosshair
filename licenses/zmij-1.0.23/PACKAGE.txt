@@ -1,0 +1,5 @@
+Package: zmij
+Version: 1.0.23
+License: MIT
+Authors: David Tolnay <dtolnay@gmail.com>
+Source: https://github.com/dtolnay/zmij

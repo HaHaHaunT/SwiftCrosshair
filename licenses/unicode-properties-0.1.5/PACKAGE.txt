@@ -1,0 +1,5 @@
+Package: unicode-properties
+Version: 0.1.5
+License: (MIT OR Apache-2.0) AND Unicode-3.0
+Authors: Charles Lew <crlf0710@gmail.com>, Manish Goregaokar <manishsmail@gmail.com>
+Source: https://github.com/unicode-rs/unicode-properties

@@ -1,0 +1,5 @@
+Package: option-ext
+Version: 0.2.0
+License: MPL-2.0
+Authors: Simon Ochsenreither <simon@ochsenreither.de>
+Source: https://github.com/soc/option-ext.git

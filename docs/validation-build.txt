@@ -1,0 +1,33 @@
+    Checking swiftcrosshair v0.1.0 (C:\Users\HaunTed\Documents\ChatGPT\Crosshair Haunted)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.03s
+   Compiling swiftcrosshair v0.1.0 (C:\Users\HaunTed\Documents\ChatGPT\Crosshair Haunted)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.28s
+     Running unittests src\main.rs (target\debug\build\swiftcrosshair/5bd11e5796b6f17b\out\swiftcrosshair-5bd11e5796b6f17b.exe)
+
+running 11 tests
+test native::tests::windows_overlay_contract ... ignored, Creates a short-lived real Win32 overlay on an interactive desktop
+test model::tests::app_rules_and_profiles ... ok
+test native::tests::negative_coordinates_and_fallback ... ok
+test native::tests::hotkey_parser ... ok
+test pixel::tests::fill_undo_symmetry ... ok
+test model::tests::sanitizes_invalid_profiles ... ok
+test icons::tests::embedded_icons_render ... ok
+test storage::tests::portable_profile_and_png_roundtrip ... ok
+test storage::tests::atomic_backup_and_recovery ... ok
+test render::tests::image_anchor_rotation ... ok
+test render::tests::centered_and_offset ... ok
+
+test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running unittests src\main.rs (target\debug\build\swiftcrosshair/5bd11e5796b6f17b\out\swiftcrosshair-5bd11e5796b6f17b.exe)
+
+running 1 test
+test native::tests::windows_overlay_contract ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.22s
+
+Collected notices for 146 packages.
+   Compiling swiftcrosshair v0.1.0 (C:\Users\HaunTed\Documents\ChatGPT\Crosshair Haunted)
+    Finished `release` profile [optimized] target(s) in 20.28s
+Ready: C:\Users\HaunTed\Documents\ChatGPT\Crosshair Haunted\dist\SwiftCrosshair/SwiftCrosshair.exe

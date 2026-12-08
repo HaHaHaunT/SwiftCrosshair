@@ -1,0 +1,5 @@
+Package: winresource
+Version: 0.1.34
+License: MIT
+Authors: Max Resch <resch.max@gmail.com>
+Source: https://github.com/BenjaminRi/winresource

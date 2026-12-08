@@ -1,0 +1,5 @@
+Package: euclid
+Version: 0.22.14
+License: MIT OR Apache-2.0
+Authors: The Servo Project Developers
+Source: https://github.com/servo/euclid
