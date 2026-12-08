@@ -837,6 +837,7 @@ impl App {
                 }
             });
         }
+        self.game_window_controls(ui);
         ui.add_space(16.);
         let profiles = &self.config.profiles;
         let monitors = self
@@ -1539,6 +1540,7 @@ impl eframe::App for App {
         for event in events {
             match event {
                 Event::Toggle => self.config.enabled = !self.config.enabled,
+                Event::Notice(message) => self.toast(&message),
                 Event::Open => {
                     self.config.compact = false;
                     self.open(ctx);

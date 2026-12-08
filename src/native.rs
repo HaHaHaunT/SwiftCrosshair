@@ -23,6 +23,11 @@ use windows_sys::core::BOOL;
 
 const UPDATE: u32 = WM_APP + 1;
 const TRAY: u32 = WM_APP + 2;
+const WINDOW_MODE: u32 = WM_APP + 3;
+enum WindowCommand {
+    Borderless(String),
+    Restore,
+}
 pub fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(Some(0)).collect()
 }
@@ -61,6 +66,7 @@ pub enum Event {
     Quit,
     Error(String),
     HotkeysRejected(Vec<String>, String),
+    Notice(String),
 }
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum OverlayStatus {
@@ -101,6 +107,8 @@ struct Shared {
     ctx: egui::Context,
     snapshot: Snapshot,
     uploads: u64,
+    window_commands: VecDeque<WindowCommand>,
+    borderless_path: Option<String>,
 }
 pub struct Native {
     hwnd: usize,
@@ -119,6 +127,8 @@ impl Native {
                 ..Default::default()
             },
             uploads: 0,
+            window_commands: VecDeque::new(),
+            borderless_path: None,
         }));
         let s = shared.clone();
         let (tx, rx) = mpsc::channel();
@@ -152,6 +162,25 @@ impl Native {
     }
     pub fn uploads(&self) -> u64 {
         self.shared.lock().unwrap().uploads
+    }
+    pub fn borderless_path(&self) -> Option<String> {
+        self.shared.lock().unwrap().borderless_path.clone()
+    }
+    pub fn borderless(&self, path: String) {
+        self.window_command(WindowCommand::Borderless(path));
+    }
+    pub fn restore_game_window(&self) {
+        self.window_command(WindowCommand::Restore);
+    }
+    fn window_command(&self, command: WindowCommand) {
+        self.shared
+            .lock()
+            .unwrap()
+            .window_commands
+            .push_back(command);
+        unsafe {
+            PostMessageW(self.hwnd as HWND, WINDOW_MODE, 0, 0);
+        }
     }
 }
 impl Drop for Native {
@@ -216,6 +245,7 @@ struct Runtime {
     last_foreground: String,
     running: Vec<String>,
     hotkeys_ok: bool,
+    borderless: Option<crate::window_mode::Borderless>,
 }
 impl Runtime {
     fn event(&self, event: Event) {
@@ -225,6 +255,11 @@ impl Runtime {
     }
     unsafe fn refresh(&mut self) {
         unsafe {
+            if self.borderless.as_ref().is_some_and(|s| !s.alive()) {
+                self.borderless = None;
+                self.shared.lock().unwrap().borderless_path = None;
+                self.shared.lock().unwrap().ctx.request_repaint();
+            }
             let c = self.shared.lock().unwrap().config.clone();
             if c.hotkeys != self.attempted_hotkeys {
                 self.attempted_hotkeys = c.hotkeys.to_vec();
@@ -557,6 +592,49 @@ unsafe extern "system" fn host_proc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) 
             PostQuitMessage(0);
             return 0;
         }
+        if msg == WINDOW_MODE {
+            RUNTIME.with(|runtime| {
+                if let Ok(mut runtime) = runtime.try_borrow_mut()
+                    && let Some(r) = runtime.as_mut()
+                {
+                    let commands: Vec<_> =
+                        r.shared.lock().unwrap().window_commands.drain(..).collect();
+                    for command in commands {
+                        let result = match command {
+                            WindowCommand::Borderless(path) => {
+                                if r.borderless.is_some() {
+                                    Err("Сначала верните исходное окно текущей игры.".into())
+                                } else {
+                                    crate::window_mode::Borderless::apply(&path).map(|session| {
+                                        r.shared.lock().unwrap().borderless_path =
+                                            Some(session.path.clone());
+                                        r.borderless = Some(session);
+                                        "Игра развёрнута на весь монитор без рамки".into()
+                                    })
+                                }
+                            }
+                            WindowCommand::Restore => {
+                                match r.borderless.as_mut().map(|s| s.restore()).transpose() {
+                                    Ok(_) => {
+                                        r.borderless = None;
+                                        r.shared.lock().unwrap().borderless_path = None;
+                                        Ok("Исходное окно игры восстановлено".into())
+                                    }
+                                    Err(e) => Err(e),
+                                }
+                            }
+                        };
+                        match result {
+                            Ok(message) => r.event(Event::Notice(message)),
+                            Err(e) => r.event(Event::Error(e)),
+                        }
+                    }
+                    r.placements.clear();
+                    r.refresh();
+                }
+            });
+            return 0;
+        }
         if matches!(
             msg,
             UPDATE | WM_DISPLAYCHANGE | WM_SETTINGCHANGE | WM_POWERBROADCAST | WM_DPICHANGED
@@ -747,6 +825,7 @@ unsafe fn run(shared: Arc<Mutex<Shared>>, ready: mpsc::Sender<Result<usize, Stri
             last_foreground: String::new(),
             running: vec![],
             hotkeys_ok: false,
+            borderless: None,
         };
         runtime.tray(NIM_ADD);
         runtime.refresh();
@@ -912,7 +991,7 @@ pub fn select_monitors<'a>(
     };
     target.or(primary).into_iter().collect()
 }
-fn process_path(pid: u32) -> Option<String> {
+pub(crate) fn process_path(pid: u32) -> Option<String> {
     unsafe {
         let p = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
         if p.is_null() {

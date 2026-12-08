@@ -15,7 +15,7 @@ try {
         cargo clippy --locked --all-targets -- -D warnings; if($LASTEXITCODE -ne 0) { throw 'clippy failed' }
         cargo test --locked; if($LASTEXITCODE -ne 0) { throw 'tests failed' }
     }
-    if($DesktopTests) { cargo test --locked windows_overlay_contract -- --ignored --test-threads=1; if($LASTEXITCODE -ne 0) { throw 'desktop test failed' } }
+    if($DesktopTests) { cargo test --locked contract -- --ignored --test-threads=1; if($LASTEXITCODE -ne 0) { throw 'desktop test failed' } }
     & (Join-Path $PSScriptRoot 'collect-licenses.ps1')
     cargo build --locked --release; if($LASTEXITCODE -ne 0) { throw 'release build failed' }
     $dist = Join-Path $root 'dist/SwiftCrosshair'

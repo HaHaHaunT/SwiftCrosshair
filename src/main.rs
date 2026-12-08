@@ -10,6 +10,7 @@ mod pixel;
 mod render;
 mod storage;
 mod ui;
+mod window_mode;
 
 fn main() -> eframe::Result {
     if std::env::args().any(|a| a == "--notify-ready") {

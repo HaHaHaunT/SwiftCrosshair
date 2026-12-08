@@ -82,6 +82,33 @@ impl Default for Stage2 {
     }
 }
 impl App {
+    pub(super) fn game_window_controls(&mut self, ui: &mut egui::Ui) {
+        ui.add_space(12.);
+        egui::CollapsingHeader::new("Игра на весь экран без рамки")
+            .default_open(true)
+            .show(ui, |ui| {
+                ui.label("В самой игре выберите обычный оконный режим. Затем выберите её EXE в списке запущенных приложений выше и разверните окно на весь монитор.");
+                ui.label(RichText::new("Это оконный вывод без рамки и заголовка; эксклюзивный режим игры не меняется автоматически. Окно возвращается кнопкой ниже или при полном выходе из SwiftCrosshair.").small().color(MUTED));
+                let active = self.native.as_ref().and_then(Native::borderless_path);
+                if let Some(path) = active {
+                    ui.label(format!("Развёрнуто: {}", file_name(&path)));
+                    if self.icons.button(ui, "minimize-2", "Вернуть исходное окно игры", 20., false, false).clicked()
+                        && let Some(native) = &self.native
+                    {
+                        native.restore_game_window();
+                    }
+                } else {
+                    let selected = self.apps.get(self.selected_app).cloned();
+                    ui.add_enabled_ui(selected.is_some() && self.native.is_some(), |ui| {
+                        if self.icons.button(ui, "maximize", "Развернуть выбранную игру без рамки", 20., false, false).clicked()
+                            && let (Some(native), Some(path)) = (&self.native, selected)
+                        {
+                            native.borderless(path);
+                        }
+                    });
+                }
+            });
+    }
     pub(super) fn notification_overlay(&mut self, ctx: &egui::Context) {
         if let Some((text, time)) = &self.extra.toast {
             if time.elapsed() > Duration::from_secs(3) {
@@ -1183,6 +1210,15 @@ impl App {
         ));
         self.monitor_picker(ui);
         ui.horizontal_wrapped(|ui| {
+            if self
+                .icons
+                .button(ui, "monitor", "Игра на весь экран", 16., false, false)
+                .clicked()
+            {
+                self.apps = native::running_apps();
+                self.selected_app = 0;
+                self.page = Page::Apps;
+            }
             if self
                 .icons
                 .button(ui, "image-plus", "Импорт PNG", 16., false, false)
